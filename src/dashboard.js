@@ -69,12 +69,13 @@ export function dashboard(snapshot, period) {
     ],
     ["Materiais", "package", t.materials, "Custos de produtos"],
     ["Mão de obra", "wrench", t.labor, "Custos de serviços"],
+    ["Outros custos", "receipt-text", t.other_costs, "Despesas de projetos"],
     ["Lucro bruto", "wallet", t.profit, percent(t.margin) + " de margem"],
   ];
   const label = percent(t.margin, 0);
   return `<h1>Visão geral</h1><p>Acompanhe seus resultados comerciais.</p>
  <div class="row tools"><select aria-label="Período" id="period">${options(periods, period)}</select><button id="report">${icon("file-down")}Relatório PDF</button></div>
- <div class="grid">${stats.map(([title, image, value, hint], i) => `<article><div class="row">${title}<span class="badge">${icon(image)}</span></div><h2 class="${i === 3 ? loss || "blue" : ""}">${money(value)}</h2><small>${hint}</small></article>`).join("")}</div>
+ <div class="grid">${stats.map(([title, image, value, hint], i) => `<article class="${i === stats.length - 1 ? "profit" : ""}"><div class="row">${title}<span class="badge">${icon(image)}</span></div><h2 class="${i === stats.length - 1 ? loss : ""}">${money(value)}</h2><small>${hint}</small></article>`).join("")}</div>
  <div class="charts"><article><div class="row"><div><h3>Resultado comercial</h3><p>Composição da receita</p></div>${icon("chart-pie")}</div>
  <div class="composition"><svg viewBox="0 0 110 110" role="img" aria-label="Margem ${label}">
  <circle cx="55" cy="55" r="43" stroke="var(--border)" stroke-width="12" fill="none"/>

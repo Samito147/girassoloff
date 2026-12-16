@@ -203,6 +203,14 @@ dialog {
   justify-content: space-between;
   gap: 9px;
 }
+.grid .profit {
+  grid-column: 1/-1;
+  background: #eff9f3;
+  border-color: #cfe6d8;
+}
+.grid .profit h2:not(.loss) {
+  color: #286548;
+}
 .grid .row {
   color: var(--muted);
   font-size: 12px;
@@ -220,6 +228,7 @@ dialog {
 .blue,
 .metric:last-child,
 .link,
+#add-cost,
 #add,
 strong {
   color: var(--blue);
@@ -345,6 +354,7 @@ section > label {
   min-height: 24px;
   width: 26px;
 }
+#add-cost,
 #add {
   margin-top: 8px;
   width: 100%;
@@ -612,9 +622,12 @@ output[data-kind="error"]:not(:empty)::before {
     gap: 12px;
   }
   .grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 16px;
     margin-top: 20px;
+  }
+  .grid .profit {
+    grid-column: auto;
   }
   .grid article,
   article {

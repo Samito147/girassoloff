@@ -58,6 +58,7 @@ export function pdf(rows, type, filters, issuer) {
       ["Total vendido", money(t.revenue)],
       ["Materiais", money(t.materials)],
       ["Mão de obra", money(t.labor)],
+      ["Outros custos", money(t.other_costs)],
       ["Custos diretos", money(t.cost)],
       ["Vendas", String(t.count)],
       ["Ticket médio", money(t.ticket)],
@@ -104,6 +105,17 @@ export function pdf(rows, type, filters, issuer) {
         },
       ]);
       for (const i of r.items) {
+        if (i.kind === "E") {
+          body.push([
+            "Outro custo · " + i.name,
+            "—",
+            "—",
+            "—",
+            money(parse(i.cost)),
+            "—",
+          ]);
+          continue;
+        }
         const totals = line(i.qty, i.cost, i.price);
         body.push([
           (i.kind === "S" ? "Técnico · " : "Produto · ") + i.name,

@@ -8,7 +8,13 @@ Dashboard e Vendas com autenticação do Supabase. Resultado bruto comercial sim
 
 ## Cadastro e atualização
 
-[Configurar cadastro privado, nomes e sessão](docs/CADASTRO.md). Se o banco já está instalado, aplique apenas a migração de perfis.
+[Configurar cadastro privado, nomes e sessão](docs/CADASTRO.md). Aplique as migrações pendentes na ordem do nome.
+
+### Outros custos de projetos
+
+Em instalações com os perfis já atualizados, interrompa o servidor e execute apenas [20260604000000_other_costs.sql](supabase/migrations/20260604000000_other_costs.sql) uma vez no [SQL Editor](https://supabase.com/dashboard/project/ljrmaujdwgzxwmkoaeoj/sql/new). Atualize o código, reinicie com `npm run rede` e recarregue os navegadores. O instalador completo é exclusivo para bancos novos.
+
+Em Projeto, use **Adicionar custo** para cada despesa. Os valores entram nos custos diretos junto com materiais e mão de obra, sem alterar a receita. Vendas anteriores mantêm seus totais e podem ser corrigidas. Novas vendas aceitam Projeto ou Produto.
 
 ## Primeiro acesso
 

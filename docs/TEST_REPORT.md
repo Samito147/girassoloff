@@ -1,3 +1,9 @@
+# Outros custos
+
+19 testes Node aprovados. O Chromium validou o cadastro e a correção de duas despesas no mesmo projeto, a troca de categoria e a leitura dos valores no painel e no PDF analítico. O teste HTTPS, a formatação e a compilação passaram. A migração foi testada em ambiente isolado.
+
+O teste da migração usa 32 vendas anteriores, incluindo uma de serviço avulso. O total vendido permanece em R$ 86.500 e o lucro em R$ 31.500. No novo projeto de teste, gasolina e hospedagem somam R$ 200. O JavaScript e o PostgreSQL em memória calculam R$ 3.100 em custos, R$ 1.300 de lucro e 29,55% de margem sobre R$ 4.400. O banco recusa novos serviços avulsos e despesas em vendas de produtos.
+
 # Cadastro e sessão
 
 16 testes Node passaram. A suíte Chromium verificou cadastro com senhas divergentes, sucesso, mensagens de login e geração de PDF, vendas e correções. Em perfil persistente, três execuções do Chromium comprovaram a restauração da sessão e a necessidade de login após sair. O transporte do Auth foi simulado. Os testes de banco verificaram a função de perfil com e sem marca administrativa de admissão e a conclusão do nome uma única vez. O endpoint sem chave retornou 503 como previsto. Formatação e build passaram. Nenhuma conta foi criada no Supabase remoto. [Cadastro no celular](evidencias/cadastro-mobile.png) e [no desktop](evidencias/cadastro-desktop.png).
@@ -34,7 +40,7 @@ Ambiente Debian 13, Node 24.22.3, npm 11.19.1, Chromium e Poppler. Raiz /workspa
 
 ## Homologação visual
 
-Abra [Dashboard](evidencias/dashboard-768.png), [celular](evidencias/dashboard-390.png), [login](evidencias/login-desktop.png), [projeto](evidencias/projeto.png), [produto](evidencias/produto.png), [serviço](evidencias/servico.png), [consulta](evidencias/consulta.png), [Executivo](evidencias/Executivo.pdf) e [Analítico](evidencias/Analítico.pdf). As demais larguras e telas estão em evidencias.
+Abra [Dashboard](evidencias/dashboard-768.png), [celular](evidencias/dashboard-390.png), [login](evidencias/login-desktop.png), [projeto](evidencias/projeto.png), [produto](evidencias/produto.png), [serviço avulso da versão anterior](evidencias/servico.png), [consulta](evidencias/consulta.png), [Executivo](evidencias/Executivo.pdf) e [Analítico](evidencias/Analítico.pdf). As demais larguras e telas estão em evidencias.
 
 Confira cabeçalho, abas, ordem 2 × 2, anel, barras, registros, campos por categoria e totais nos PDFs. Comparação visual com a imagem enviada do Dashboard, sem comparação pixel a pixel. O gráfico usa seis faixas de dias do mês ou sete dias individuais conforme o filtro. A distribuição difere dos meses da imagem ilustrativa. A faixa de demonstração sinaliza dados temporários. O container tem máximo de 768 px. As capturas em 360, 390, 768, 1024 e 1440 px verificaram ausência de rolagem horizontal no Dashboard e no formulário de projeto. As outras telas seguiram o contrato escrito. Faltam aceite humano, auditoria completa de acessibilidade e validação em aparelhos físicos.
 

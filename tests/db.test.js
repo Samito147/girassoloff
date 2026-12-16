@@ -59,7 +59,7 @@ test("Transação, auditoria e políticas", async (t) => {
   await db.close();
 });
 test("Referência Titanium", async () => {
-  const db = await database();
+  const db = await database(undefined, true);
   await fixtures(db);
   const rows = (await rpc(db)).rows;
   assert.equal(new Set(rows.map((r) => r.code)).size, 32);
@@ -116,5 +116,55 @@ test("Instalação limpa preserva o único usuário e começa sem vendas", async
     3,
   );
   assert.equal((await rpc(db)).rows[0].responsible, "Ana Silva");
+  await db.close();
+});
+
+test("Despesas exclusivas de projetos e paridade financeira", async () => {
+  const db = await database();
+  const save = (data) => rpc(db, { token_id: crypto.randomUUID(), data });
+  const extra = {
+    kind: "E",
+    name: "Gasolina",
+    qty: "1",
+    cost: "120.50",
+    price: "0",
+  };
+  const items = [
+    ...project.items,
+    extra,
+    { ...extra, name: "Hospedagem", cost: "79.50" },
+  ];
+  const r = await save({ ...project, items }),
+    totals = calculate(items);
+  for (const key of [
+    "cost",
+    "other_costs",
+    "revenue",
+    "profit",
+    "materials",
+    "labor",
+  ])
+    assert.equal(r[key], totals[key]);
+  assert.equal(r.profit, 130000);
+  assert.ok(Math.abs(r.margin - totals.margin) < 1e-9);
+  const labor = {
+    ...project,
+    category: "Mão de obra",
+    items: [project.items[1]],
+  };
+  for (const invalid of [
+    labor,
+    { ...labor, id: r.id, version: r.version },
+    { ...project, category: "Produto", items: [project.items[0], extra] },
+    { ...project, items: [project.items[1], extra] },
+    ...[{ price: "1" }, { qty: "2" }, { cost: "-1" }, { name: " " }].map(
+      (p) => ({ ...project, items: [...project.items, { ...extra, ...p }] }),
+    ),
+  ])
+    await assert.rejects(save(invalid));
+  assert.equal(
+    (await save({ ...project, id: r.id, version: r.version })).other_costs,
+    0,
+  );
   await db.close();
 });

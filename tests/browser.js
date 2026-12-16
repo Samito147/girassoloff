@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { database, fixtures, rpc, uid } from "./db.js";
-const db = await database();
+const db = await database(undefined, true);
 const dir = "docs/evidencias/";
 mkdirSync(dir, { recursive: true });
 const browser = await chromium.launch({
@@ -251,6 +251,7 @@ try {
       path,
     ]);
   }
+  await page.waitForSelector("output:empty", { state: "attached" });
   await page.selectOption("#period", "Mês anterior");
   await page.getByText("Nenhuma venda neste período.").waitFor();
   await page.selectOption("#period", "Últimos 7 dias");
@@ -274,16 +275,36 @@ try {
   ].entries())
     await page.locator("section input").nth(j).fill(v);
   await page.getByText("34,09%").waitFor();
+  assert.equal(await page.locator("[data-category]").count(), 2);
+  for (const [name, cost] of [
+    ["Gasolina", "120,50"],
+    ["Hospedagem", "79,50"],
+  ]) {
+    await click("#add-cost");
+    await page.locator("#expenses [name=name]").last().fill(name);
+    await page.locator("#expenses [name=cost]").last().fill(cost);
+  }
+  await click("#add-cost");
+  await page.locator("#expenses .remove").last().click();
+  await page.getByText("29,55%").waitFor();
   await capture("projeto");
   await click("#add");
-  await click(".remove");
+  await click("#items .remove");
   for (const [category, name, value] of [
     ["Produto", "produto", "3.200,00"],
-    ["Mão de obra", "servico", "1.200,00"],
+
     ["Projeto", "completo", "4.400,00"],
   ]) {
     await click('[data-category="' + category + '"]');
     assert((await page.locator(".summary").innerText()).includes(value));
+    assert.equal(
+      await page.locator("#extras").isVisible(),
+      category === "Projeto",
+    );
+    assert.equal(
+      (await page.locator(".summary").innerText()).includes("29,55%"),
+      category === "Projeto",
+    );
     await capture(name);
   }
   await fill("[name=client]", "<img src=x onerror=alert(1)>");
@@ -304,11 +325,28 @@ try {
   await page.waitForSelector("output[data-kind=success]:not(:empty)");
   await click(".record");
   assert.equal(await page.locator("dialog img").count(), 0);
+  assert.match(await page.locator("dialog").innerText(), /Gasolina/);
   await click("#edit");
+  await page.waitForSelector("#expenses section");
+  assert.equal(await page.locator("#expenses section").count(), 2);
   await fill("[name=client]", "Correção");
   await click("#sale .primary");
   await page.locator(".record").first().waitFor();
   assert.match(await page.locator(".record").first().innerText(), /Correção/);
+  assert.match(
+    await page.locator(".grid article").nth(3).innerText(),
+    /200,00/,
+  );
+  await click("#report");
+  await page.selectOption("#type", "Analítico");
+  const file = page.waitForEvent("download");
+  await click("dialog .primary");
+  const pdfText = execFileSync("pdftotext", [
+    await (await file).path(),
+    "-",
+  ]).toString();
+  for (const word of ["Gasolina", "Hospedagem", "Outros custos", "29,55%"])
+    assert(pdfText.includes(word), word);
   await click("#avatar");
   await click("dialog .primary");
   await page.waitForSelector("#login");

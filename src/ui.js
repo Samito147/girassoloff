@@ -97,6 +97,7 @@ export function summary(items) {
   const t = items && sum(items);
   return `<strong>RESUMO FINANCEIRO</strong>
  <div class="row">Valor da venda <b>${t ? money(t.revenue) : "—"}</b></div>
+ ${t?.other_costs ? `<div class="row">Outros custos <b>${money(t.other_costs)}</b></div>` : ""}
  <div class="row">Custos diretos <b>${t ? money(t.cost) : "—"}</b></div>
  <div class="row ${t?.profit < 0 ? "loss" : ""}"><div>Lucro bruto<h2>${t ? money(t.profit) : "—"}</h2></div><div>Margem bruta<h2>${percent(t?.margin)}</h2></div></div>`;
 }

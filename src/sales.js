@@ -5,10 +5,10 @@ export function details(s, user, edit) {
   modal(`<h2>${code(s)} · ${s.category}</h2><p>${date(s.created_at)} · ${esc(s.responsible)}</p>
  <h3>Cliente</h3>${esc(s.client)}
  ${s.items
-   .map(
-     (
-       i,
-     ) => `<section><b>${i.kind === "S" ? "Técnico" : "Produto"} · ${esc(i.name)}</b>
+   .map((i) =>
+     i.kind === "E"
+       ? `<section><b>Outro custo · ${esc(i.name)}</b><p>${money(parse(i.cost))}</p></section>`
+       : `<section><b>${i.kind === "S" ? "Técnico" : "Produto"} · ${esc(i.name)}</b>
  <p>Quantidade ${Number(i.qty).toLocaleString("pt-BR")} · Custo unit. ${money(parse(i.cost))} · Venda unit. ${money(parse(i.price))}</p></section>`,
    )
    .join("")}
@@ -28,16 +28,26 @@ function product(i = {}, extra = false) {
  ${field("Nome do produto", "name", i.name)}
  <div class="row">${field("Quantidade", "qty", i.qty ?? "1", 3)}${field("Custo unit.", "cost", i.cost, 2)}${field("Venda unit.", "price", i.price, 2)}</div></section>`;
 }
+function expense(i = {}) {
+  return `<section data-kind="E"><button type="button" class="remove" aria-label="Remover custo">${icon("x")}</button><div class="row">${field("Tipo de custo", "name", i.name)}${field("Valor do custo", "cost", i.cost, 2)}</div></section>`;
+}
 export function form(user, done, s) {
   const cat = s?.category || categories[0],
+    available = cat === "Mão de obra" ? [cat] : categories.slice(0, 2),
     ps = s?.items.filter((i) => i.kind === "P"),
     service = s?.items.find((i) => i.kind === "S");
   $("#page").innerHTML =
     `<h1>${s ? "Corrigir venda " + code(s) : "Nova venda"}</h1><p>${s ? "Atualize os dados da operação." : "Registre uma nova operação comercial."}</p>
- <form id="sale"><fieldset><div class="sale-fields"><h3>Categoria da venda</h3><nav>${categories.map((c) => `<button type="button" data-category="${c}">${categoryIcon(c)}${c}</button>`).join("")}</nav>
+ <form id="sale"><fieldset><div class="sale-fields"><h3>Categoria da venda</h3><nav>${available.map((c) => `<button type="button" data-category="${c}">${categoryIcon(c)}${c}</button>`).join("")}</nav>
  ${field("Cliente", "client", s?.client)}
  <fieldset id="products"><h3>${icon("package")}Produtos</h3><div id="items">${ps?.length ? ps.map((p, j) => product(p, j > 0)).join("") : product()}</div><button type="button" id="add">${icon("plus")}Adicionar produto</button></fieldset>
  <fieldset id="service"><h3>${icon("wrench")}Mão de obra</h3><section data-kind="S">${field("Nome do técnico", "name", service?.name)}<div class="row">${field("Custo do serviço", "cost", service?.cost, 2)}${field("Valor cobrado", "price", service?.price, 2)}</div></section></fieldset>
+ <fieldset id="extras"><h3>${icon("receipt-text")}Outros custos</h3><p>Gasolina, hospedagem e outras despesas do projeto.</p><div id="expenses">${
+   s?.items
+     .filter((i) => i.kind === "E")
+     .map(expense)
+     .join("") ?? ""
+ }</div><button type="button" id="add-cost">${icon("plus")}Adicionar custo</button></fieldset>
  </div><div class="sale-totals"><div class="seller">Registrada por <b>${esc(s?.responsible || user.name)}</b></div><section class="summary" aria-live="polite"></section><p role="alert"></p>
  <button class="primary">${icon("check")}${s ? "Salvar correção" : "Registrar venda"}</button></div></fieldset></form>`;
   const f = $("#sale"),
@@ -67,11 +77,7 @@ export function form(user, done, s) {
         10 ** input.dataset.digits
       ).toFixed(+input.dataset.digits);
     try {
-      const items = [
-        ...f.querySelectorAll(
-          "fieldset:enabled > section[data-kind],fieldset:enabled > #items section",
-        ),
-      ]
+      const items = [...f.querySelectorAll("section[data-kind]")]
         .filter((el) => !el.closest("[hidden]"))
         .map((el) => {
           const get = (name) => el.querySelector("[name=" + name + "]");
@@ -80,7 +86,7 @@ export function form(user, done, s) {
             name: get("name").value.trim(),
             qty: get("qty") ? decimal(get("qty")) : "1",
             cost: decimal(get("cost")),
-            price: decimal(get("price")),
+            price: el.dataset.kind === "E" ? "0.00" : decimal(get("price")),
           };
         });
       $(".summary").innerHTML = summary([calculate(items)]);
@@ -103,6 +109,7 @@ export function form(user, done, s) {
     for (const [id, hide] of [
       ["products", c === "Mão de obra"],
       ["service", c === "Produto"],
+      ["extras", c !== "Projeto"],
     ]) {
       const el = $("#" + id);
       el.disabled = el.hidden = hide;
@@ -113,12 +120,17 @@ export function form(user, done, s) {
     const b = e.target.closest("button");
     if (!b) return;
     if (b.dataset.category) choose(b.dataset.category);
-    if (b.id === "add") {
-      if ($("#items").children.length >= 99)
-        return toast("Limite de produtos atingido.", "error");
-      $("#items").insertAdjacentHTML("beforeend", product({}, true));
+    if (b.id === "add" || b.id === "add-cost") {
+      if (f.querySelectorAll("section[data-kind]").length >= 100)
+        return toast("Limite de itens atingido.", "error");
+      const extra = b.id === "add-cost",
+        list = $(extra ? "#expenses" : "#items");
+      list.insertAdjacentHTML(
+        "beforeend",
+        extra ? expense() : product({}, true),
+      );
       icons();
-      $("#items").lastElementChild.querySelector("input").focus();
+      list.lastElementChild.querySelector("input").focus();
       read();
     }
     if (b.matches(".remove")) {

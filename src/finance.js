@@ -45,13 +45,15 @@ export function line(q, cost, price) {
 export function sum(rows) {
   let revenue = 0,
     materials = 0,
-    labor = 0;
+    labor = 0,
+    other_costs = 0;
   for (const r of rows) {
     revenue += r.revenue;
     materials += r.materials;
     labor += r.labor;
+    other_costs += r.other_costs ?? 0;
   }
-  const cost = materials + labor,
+  const cost = materials + labor + other_costs,
     profit = revenue - cost;
   if (![cost, revenue].every(Number.isSafeInteger))
     throw Error("Total fora do limite");
@@ -59,6 +61,7 @@ export function sum(rows) {
     revenue,
     materials,
     labor,
+    other_costs,
     cost,
     profit,
     margin: revenue ? (profit / revenue) * 100 : null,
@@ -74,11 +77,16 @@ export function sum(rows) {
 export function calculate(items) {
   return sum(
     items.map((i) => {
-      const { cost, revenue } = line(i.qty, i.cost, i.price);
+      const { cost, revenue } = line(
+        i.qty,
+        i.cost,
+        i.kind === "E" ? "0" : i.price,
+      );
       return {
         revenue,
         materials: i.kind === "P" ? cost : 0,
         labor: i.kind === "S" ? cost : 0,
+        other_costs: i.kind === "E" ? cost : 0,
       };
     }),
   );

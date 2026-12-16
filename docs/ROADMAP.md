@@ -23,3 +23,7 @@ A aplicação mantém sessão por navegador, oferece cadastro via servidor priva
 ## Rede interna
 
 Implementados servidor HTTPS em porta 5175, certificado por IP, cadastro restrito à rede, visibilidade de senha e diagnóstico de login. Testes de integração com identidade simulada aprovados em Linux. Pendente instalação dos certificados e teste com as contas reais nos computadores Windows. Veja [REDE.md](REDE.md).
+
+## Custos de projetos
+
+Implementados os lançamentos de despesas, os cinco indicadores, os relatórios e a restrição da mão de obra a novos projetos. Implantação na empresa depende da migração 20260604000000 e da atualização do servidor.

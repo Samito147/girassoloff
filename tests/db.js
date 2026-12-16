@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 export const uid = "11111111-1111-4111-8111-111111111111",
   other = uid.replace("1", "2"),
   blocked = uid.replace("1", "3");
-export async function database(db = new PGlite()) {
+export async function database(db = new PGlite(), legacy = false) {
   await db.exec(`create role authenticated;create role anon;create schema auth;
  create table auth.users(id uuid primary key);
  create function auth.uid() returns uuid language sql as $$select current_setting('app.actor')::uuid$$;
@@ -20,6 +20,7 @@ export async function database(db = new PGlite()) {
   );
   await db.exec(`insert into profiles(id,name,active) values('${uid}','Samuel Martins',true),('${other}','Ana',true),('${blocked}','Inativo',false);
  set role authenticated;set app.actor='${uid}'`);
+  if (!legacy) await upgrade(db);
   return db;
 }
 export async function rpc(db, { token_id, data, lookup_only = false } = {}) {
@@ -69,4 +70,16 @@ export async function fixtures(db) {
   await db.exec(
     `reset role;update sales set created_at=created_at-(floor((32-code)*((now() at time zone 'America/Bahia')::date-date_trunc('month',now() at time zone 'America/Bahia')::date)/31.0)*interval '1 day') where code<=29;set role authenticated`,
   );
+  await upgrade(db);
+}
+
+async function upgrade(db) {
+  await db.exec("reset role");
+  await db.exec(
+    await readFile(
+      "supabase/migrations/20260604000000_other_costs.sql",
+      "utf8",
+    ),
+  );
+  await db.exec("set role authenticated");
 }
