@@ -15,3 +15,7 @@ SAVE POINT local COM-SP03. Há 17 de 20 etapas com entrega local, equivalentes a
 ## Revisão Girassol
 
 Desktop a partir de 900 px, login por e-mail e senha, novo cabeçalho SVG, carregamento animado e autoria nas vendas. Nome de projeto opcional no banco e removido da interface. O link remoto da CLI aguarda autorização do Supabase. Para retomar, confira [o guia do banco](../supabase/README.md), valide o perfil, o login real e o painel zerado antes de usar a aplicação. Não insira fixtures no banco da empresa.
+
+## Cadastro, autoria e sessão
+
+A aplicação mantém sessão por navegador, oferece cadastro via servidor privado e solicita a identificação de perfis antigos. Aplique a migração de perfis e configure a chave no servidor conforme [o guia](CADASTRO.md). Validação no serviço de produção ainda pendente.

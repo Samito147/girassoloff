@@ -6,9 +6,9 @@
     "dev": "vite",
     "build": "vite build",
     "test": "node --test tests/*.test.js",
-    "e2e": "node tests/browser.js",
+    "e2e": "node tests/browser.js && node tests/session.js",
     "demo": "npm run dev",
-    "check": "prettier --check src tests vite.config.js index.html package.json vercel.json",
+    "check": "prettier --check src tests scripts api server vite.config.js index.html package.json vercel.json",
     "sql": "node scripts/setup-sql.js"
   },
   "dependencies": {

@@ -75,11 +75,14 @@ import { readFile } from "node:fs/promises";
 test("Instalação limpa preserva o único usuário e começa sem vendas", async () => {
   const db = new PGlite();
   await db.exec(`create role anon;create role authenticated;create schema auth;
- create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb);
- insert into auth.users values ('${uid}','ana.silva@example.invalid','{}');
+ create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb,raw_app_meta_data jsonb);
+ insert into auth.users values ('${uid}','ana.silva@example.invalid','{}','{}');
  create function auth.uid() returns uuid language sql as $$select '${uid}'::uuid$$;`);
   await db.exec(await readFile("supabase/INSTALAR.sql", "utf8"));
   await db.exec("set role authenticated");
+  await assert.rejects(db.exec("select complete_name('ana@example.invalid')"));
+  await db.exec("select complete_name('Ana Silva')");
+  await assert.rejects(db.exec("select complete_name('Outro Nome')"));
   assert.deepEqual(
     (await db.query("select name,admin,active from profiles")).rows,
     [{ name: "Ana Silva", admin: false, active: true }],
@@ -89,5 +92,29 @@ test("Instalação limpa preserva o único usuário e começa sem vendas", async
   assert.equal(sale.project, null);
   assert.equal(sale.responsible, "Ana Silva");
   assert.equal(sale.code, 1);
+  await db.exec(`reset role;
+  insert into auth.users values('${other}','outro@example.invalid','{"full_name":"Bruno Costa","admin":true}','{"girassol_member":true}');
+  insert into auth.users values('${blocked}','terceiro@example.invalid','{"full_name":"Teste Bloqueado","girassol_member":true}','{}');`);
+  assert.deepEqual(
+    (
+      await db.query("select name,admin,active from profiles where id=$1", [
+        other,
+      ])
+    ).rows,
+    [{ name: "Bruno Costa", admin: false, active: true }],
+  );
+  assert.equal(
+    (await db.query("select * from profiles where id=$1", [blocked])).rows
+      .length,
+    0,
+  );
+  await db.exec(
+    `update auth.users set raw_app_meta_data='{"girassol_member":true}' where id='${blocked}'`,
+  );
+  assert.equal(
+    (await db.query("select count(*)::int as n from profiles")).rows[0].n,
+    3,
+  );
+  assert.equal((await rpc(db)).rows[0].responsible, "Ana Silva");
   await db.close();
 });

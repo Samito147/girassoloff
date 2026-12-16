@@ -67,10 +67,27 @@ export function modal(html) {
 }
 let timer;
 export function toast(message, kind = "success") {
-  $("output").dataset.kind = kind;
+  const notice = $("output");
   clearTimeout(timer);
-  $("output").textContent = message;
-  timer = setTimeout(() => ($("output").textContent = ""), 4500);
+  notice.dataset.kind = kind;
+  notice.textContent = message;
+  // Acima de modais nativos, sem mover o foco dos campos.
+  if (notice.showPopover) {
+    notice.popover = "manual";
+    if (!notice.matches(":popover-open")) notice.showPopover();
+  }
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+    notice.animate(
+      [
+        { opacity: 0, translate: "0 10px" },
+        { opacity: 1, translate: "0 0" },
+      ],
+      { duration: 200, easing: "ease-out" },
+    );
+  timer = setTimeout(() => {
+    notice.hidePopover?.();
+    notice.textContent = "";
+  }, 3800);
 }
 export function summary(items) {
   const t = items && sum(items);

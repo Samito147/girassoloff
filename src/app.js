@@ -1,3 +1,4 @@
+import { authForm, completeProfile } from "./auth-form";
 import "@fontsource-variable/inter/index.css";
 import "./style.css";
 import * as api from "./api";
@@ -12,24 +13,15 @@ main.innerHTML = loading;
 let user,
   period = periods[0],
   revision = 0;
-function login(message = "") {
-  main.innerHTML = `<form id="login">${logo}<h1>Área comercial</h1><p>Acesse sua conta para continuar.</p><label>E-mail<input type="email" autocomplete="username" required></label><label>Senha<input type="password" autocomplete="current-password" required></label><p role="alert">${message}</p><button class="primary" ${api.configured ? "" : "disabled"}>Entrar</button></form>`;
-  icons();
-  $("#login").onsubmit = async (e) => {
-    e.preventDefault();
-    const [email, password, b] = e.target.elements;
-    b.disabled = true;
-    b.textContent = "Entrando…";
-    try {
-      await api.login(email.value, password.value);
-    } catch {
-      $("[role=alert]").textContent =
-        "Não foi possível entrar. Confira os dados e a conexão.";
-      toast("Falha no acesso", "error");
-      b.disabled = false;
-      b.textContent = "Entrar";
-    }
-  };
+let signingOut = false;
+async function signOut() {
+  signingOut = true;
+  try {
+    await api.logout();
+  } catch {
+    signingOut = false;
+    toast("Não foi possível sair. Tente novamente.", "error");
+  }
 }
 function tab(i) {
   revision++;
@@ -74,7 +66,7 @@ async function home() {
           const { report } = await import("./report");
           if (revision === current) report(snapshot, period, user);
         } catch {
-          modal("<p>Falha ao carregar o relatório.</p>");
+          toast("Falha ao carregar o relatório.", "error");
         }
       };
       for (const b of document.querySelectorAll(".record"))
@@ -93,33 +85,44 @@ async function home() {
       "Não foi possível atualizar. Clique em Dashboard para tentar novamente.";
   }
 }
-async function session(id) {
+async function session(id, event) {
   if (id && id === user?.id) return;
   const expired = !!user;
   user = null;
   revision++;
   $("dialog").close();
   main.innerHTML = loading;
-  if (!id)
-    return login(
+  if (!id) {
+    if (expired || signingOut)
+      toast(
+        signingOut
+          ? "Você saiu da conta."
+          : "Sessão expirada. Entre novamente.",
+        signingOut ? "success" : "error",
+      );
+    signingOut = false;
+    return authForm(
       !api.configured
         ? "Supabase ainda não configurado."
         : expired
           ? "Sessão encerrada. Entre novamente."
           : "",
     );
+  }
   const current = revision;
   try {
     const profile = await api.profile(id);
     if (current !== revision) return;
+    if (profile.needs_name || profile.name.includes("@"))
+      return completeProfile(() => session(id), signOut);
     user = profile;
-    toast("Acesso confirmado");
+    if (event === "SIGNED_IN") toast("Login realizado com sucesso");
   } catch {
     if (current !== revision) return;
     toast("Não foi possível carregar seu perfil", "error");
-    login("Perfil indisponível. Verifique sua conexão e autorização.");
+    authForm("Perfil indisponível. Verifique sua conexão e autorização.");
     main.insertAdjacentHTML("beforeend", '<button id="exit">Sair</button>');
-    $("#exit").onclick = () => api.logout();
+    $("#exit").onclick = signOut;
     return;
   }
   const initials = user.name
@@ -136,13 +139,7 @@ async function session(id) {
     modal(
       `<h2>${esc(user.name)}</h2><p role="alert"></p><button class="primary">Sair</button>`,
     );
-    $("dialog .primary").onclick = async () => {
-      try {
-        await api.logout();
-      } catch {
-        $("dialog p").textContent = "Falha ao sair. Tente novamente.";
-      }
-    };
+    $("dialog .primary").onclick = signOut;
   };
   icons();
   home();

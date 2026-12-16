@@ -1,3 +1,7 @@
+# Cadastro e sessão
+
+16 testes Node passaram. A suíte Chromium verificou cadastro com senhas divergentes, sucesso, mensagens de login e geração de PDF, vendas e correções. Em perfil persistente, três execuções do Chromium comprovaram a restauração da sessão e a necessidade de login após sair. O transporte do Auth foi simulado. Os testes de banco verificaram a função de perfil com e sem marca administrativa de admissão e a conclusão do nome uma única vez. O endpoint sem chave retornou 503 como previsto. Formatação e build passaram. Nenhuma conta foi criada no Supabase remoto. [Cadastro no celular](evidencias/cadastro-mobile.png) e [no desktop](evidencias/cadastro-desktop.png).
+
 # Revisão Girassol
 
 15 testes Node aprovados, incluindo provisionamento local de um único perfil a partir da conta Auth, zero vendas iniciais, código 1 na primeira venda e projeto sem título. Banco de teste descartável. A autenticação real e o conteúdo do projeto remoto ainda não foram verificados. A CLI foi inicializada e o vínculo exige token de acesso.

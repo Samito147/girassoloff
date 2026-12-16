@@ -8,14 +8,21 @@ const key =
   "sb_publishable__FWpoUJzNmyEFyUit6PpWA_u2jvV_y0";
 const client =
   url?.startsWith("https://") && key?.startsWith("sb_publishable_")
-    ? createClient(url, key)
+    ? createClient(url, key, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          storage: window.localStorage,
+          detectSessionInUrl: false,
+        },
+      })
     : null;
 export const configured = !!client;
 export function watch(onChange) {
   if (client)
     client.auth.onAuthStateChange((event, session) => {
       if (event !== "TOKEN_REFRESHED")
-        setTimeout(() => onChange(session?.user.id), 0);
+        setTimeout(() => onChange(session?.user.id, event), 0);
     });
   else onChange();
 }
@@ -36,7 +43,7 @@ export async function profile(id) {
   return unwrap(
     await client
       .from("profiles")
-      .select("id,name,admin")
+      .select("*")
       .eq("id", id)
       .eq("active", true)
       .single(),
@@ -72,4 +79,18 @@ export async function save(user, data) {
   if (!result?.id) throw Error();
   localStorage.removeItem(slot);
   return result;
+}
+
+export async function register(name, email, password) {
+  const response = await fetch("/api/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, email, password }),
+  });
+  const result = await response.json();
+  if (response.status !== 201)
+    return result.message || "Cadastro indisponível.";
+}
+export async function completeName(full_name) {
+  unwrap(await client.rpc("complete_name", { full_name }));
 }

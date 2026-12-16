@@ -197,6 +197,7 @@ export function report(snapshot, period, user) {
       $("dialog").close();
       toast("PDF gerado");
     } catch {
+      toast("Falha ao gerar o PDF.", "error");
       $("dialog p").textContent = "Não foi possível gerar o PDF.";
       b.disabled = false;
       b.textContent = "Gerar PDF";

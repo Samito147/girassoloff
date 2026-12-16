@@ -2,6 +2,10 @@
 
 Dashboard e Vendas com autenticação do Supabase. Resultado bruto comercial simplificado em reais. O aplicativo não possui dados de demonstração e grava no projeto conectado.
 
+## Cadastro e atualização
+
+[Configurar cadastro privado, nomes e sessão](docs/CADASTRO.md). Se o banco já está instalado, aplique apenas a migração de perfis.
+
 ## Primeiro acesso
 
 1. O proprietário deve preparar o banco uma vez conforme [instalação do Supabase](supabase/README.md). Se a instalação já foi concluída, pule esta etapa.

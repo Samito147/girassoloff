@@ -60,6 +60,31 @@ try {
   await capture("login-desktop");
   await size(390);
   await capture("login-mobile");
+  await click(".auth-switch");
+  await capture("cadastro-mobile");
+  await size(1440);
+  await capture("cadastro-desktop");
+  await page.fill("[name=fullName]", "Maria Silva");
+  await page.fill("[name=email]", "teste@example.invalid");
+  const password = crypto.randomUUID();
+  await page.fill("[name=password]", password);
+  await page.fill("[name=repeat]", crypto.randomUUID());
+  await click("#login .primary");
+  await page
+    .locator("output")
+    .filter({ hasText: "As senhas não coincidem" })
+    .waitFor();
+  await page.route("**/api/register", async (r) => {
+    const data = r.request().postDataJSON();
+    assert.equal(data.name, "Maria Silva");
+    assert.equal(data.repeat, undefined);
+    return r.fulfill({ status: 201, json: { message: "ok" } });
+  });
+  await page.fill("[name=repeat]", password);
+  await click("#login .primary");
+  await page.getByText("Entrar", { exact: true }).waitFor();
+  assert.equal(await page.inputValue("[name=email]"), "teste@example.invalid");
+  assert.equal(await page.inputValue("[name=password]"), "");
   // Exercita o SDK real com transporte fictício, sem contas nem destinos externos.
   const id = uid;
   let failures = 0;
@@ -101,11 +126,17 @@ try {
   await page.fill("input[type=email]", "teste@example.invalid");
   await page.fill("input[type=password]", crypto.randomUUID());
   await click("#login button");
-  await page.getByText(/Não foi possível entrar/).waitFor();
+  await page
+    .locator("#login [role=alert]")
+    .filter({ hasText: /Não foi possível entrar/ })
+    .waitFor();
   accepted = true;
   await click("#login button");
   await page.waitForSelector("#period");
   await page.getByText("Nenhuma venda neste período.").waitFor();
+  await page.locator("output").filter({ hasText: "Login realizado" }).waitFor();
+  await page.reload();
+  await page.waitForSelector("#period");
   await size(1440);
   await page.waitForSelector("output:empty", { state: "attached" });
   await capture("painel-zerado");
@@ -175,6 +206,7 @@ try {
     await click("dialog .primary");
     const path = dir + type;
     await (await download).saveAs(path + ".pdf");
+    await page.locator("output").filter({ hasText: "PDF gerado" }).waitFor();
     const text = execFileSync("pdftotext", [
       "-layout",
       path + ".pdf",
