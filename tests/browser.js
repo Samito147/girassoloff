@@ -1,0 +1,236 @@
+import { chromium } from "playwright";
+import { createServer } from "vite";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdirSync } from "node:fs";
+const dir = "docs/evidencias/";
+mkdirSync(dir, { recursive: true });
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
+});
+const page = await browser.newPage({ acceptDownloads: true });
+const errors = [];
+page.on("pageerror", (e) => {
+  errors.push(e.message);
+  console.error(e.message);
+});
+page.on("console", (m) => {
+  if (m.type() === "error") console.log(m.text().slice(0, 160));
+});
+page.setDefaultTimeout(10000);
+const size = (width) => page.setViewportSize({ width, height: 900 });
+const click = (s) => page.locator(s).first().click();
+async function capture(name) {
+  await page.evaluate(() => document.fonts.ready);
+  assert(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    name,
+  );
+  await page.screenshot({ path: dir + name + ".png", fullPage: true });
+}
+let server;
+async function open(mode) {
+  await server?.close();
+  server = await createServer({
+    mode,
+    server: { port: 5188, strictPort: true },
+    define:
+      mode === "test"
+        ? {
+            "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(
+              "https://com.invalid",
+            ),
+            "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(
+              "sb_publishable_test",
+            ),
+          }
+        : undefined,
+  });
+  await server.listen();
+  await page.goto("http://localhost:5188/");
+  await page.waitForSelector("#login");
+}
+try {
+  await open("test");
+  await size(1440);
+  await capture("login-desktop");
+  await size(390);
+  await capture("login-mobile");
+  // Exercita o SDK real com transporte fictício, sem contas nem destinos externos.
+  const id = crypto.randomUUID();
+  let accepted = false;
+  await page.route("https://com.invalid/**", async (route) => {
+    const url = new URL(route.request().url());
+    const headers = {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Headers": "*",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    };
+    if (route.request().method() === "OPTIONS")
+      return route.fulfill({ headers, status: 204 });
+    const reply = (json, status = 200) =>
+      route.fulfill({ json, headers, status });
+    if (url.pathname.endsWith("/token")) {
+      if (!accepted) return reply({ message: "Invalid credentials" }, 400);
+      return reply({
+        access_token: crypto.randomUUID(),
+        refresh_token: crypto.randomUUID(),
+        expires_in: 3600,
+        token_type: "bearer",
+        user: { id, email: "teste@example.invalid" },
+      });
+    }
+    if (url.pathname.endsWith("/profiles"))
+      return reply({ id, name: "Teste Local", admin: false });
+    if (url.pathname.endsWith("/snapshot"))
+      return reply({ rows: [], today: "2026-01-01" });
+    if (url.pathname.endsWith("/logout")) return reply({});
+    return reply({}, 404);
+  });
+  await page.fill("input[type=email]", "teste@example.invalid");
+  await page.fill("input[type=password]", crypto.randomUUID());
+  await click("#login button");
+  await page.getByText(/Não foi possível entrar/).waitFor();
+  accepted = true;
+  await click("#login button");
+  await page.waitForSelector("#period");
+  await click("#avatar");
+  await click("dialog .primary");
+  await page.getByText(/Sessão encerrada/).waitFor();
+  // Sessão expirada e renovação recusada pelo transporte isolado.
+  await page.fill("input[type=email]", "teste@example.invalid");
+  await page.fill("input[type=password]", crypto.randomUUID());
+  await click("#login button");
+  await page.waitForSelector("#period");
+  await page.evaluate(() => {
+    const k = Object.keys(localStorage).find((k) => k.endsWith("auth-token"));
+    const session = JSON.parse(localStorage[k]);
+    session.expires_at = 1;
+    localStorage[k] = JSON.stringify(session);
+  });
+  accepted = false;
+  await page.reload();
+  await page.waitForSelector("#login");
+  assert.equal(await page.locator("#period").count(), 0);
+  await open("demo");
+  await click("#login button");
+  await page.waitForSelector(".record");
+  assert.equal(await page.locator(".record").count(), 32);
+  for (const width of [360, 390, 768, 1024, 1440]) {
+    await size(width);
+    await capture("dashboard-" + width);
+    await click("[data-tab]:last-child");
+    await capture("projeto-" + width);
+    await click("[data-tab]");
+    await page.waitForSelector(".record");
+  }
+  await size(390);
+  await click(".record");
+  await capture("consulta");
+  await click(".close");
+  for (const type of ["Executivo", "Analítico", "Vazio", "Filtrado"]) {
+    await click("#report");
+    if (type === "Analítico") await page.selectOption("#type", type);
+    if (type === "Filtrado") {
+      await page.selectOption("#category", "Produto");
+      await page.selectOption("#person", "Samuel Martins");
+    }
+    if (type === "Vazio") await page.selectOption("#range", "Mês anterior");
+    const download = page.waitForEvent("download");
+    await click("dialog .primary");
+    const path = dir + type;
+    await (await download).saveAs(path + ".pdf");
+    const text = execFileSync("pdftotext", [
+      "-layout",
+      path + ".pdf",
+      "-",
+    ]).toString();
+    assert(text.includes("Samuel Martins"));
+    if (type === "Vazio") assert(text.includes("Nenhuma venda"));
+    else if (type === "Filtrado")
+      assert(text.includes("3.200,00") && !text.includes("86.500,00"));
+    else assert(text.includes("86.500,00") && text.includes("36,42%"));
+    if (type === "Analítico") {
+      assert(
+        text.includes("#0001") &&
+          text.includes("#0032") &&
+          text.includes("Mão de obra"),
+      );
+      assert(text.split("\f").length > 3);
+    }
+    execFileSync("pdftoppm", [
+      "-singlefile",
+      "-scale-to",
+      "1000",
+      "-png",
+      path + ".pdf",
+      path,
+    ]);
+  }
+  await page.selectOption("#period", "Mês anterior");
+  await page.getByText("Nenhuma venda neste período.").waitFor();
+  await page.selectOption("#period", "Últimos 7 dias");
+  await click("#new");
+  await click("#sale .primary");
+  assert.equal(
+    await page.locator("#sale").evaluate((f) => f.checkValidity()),
+    false,
+  );
+  const fill = (s, v) => page.locator(s).first().fill(v);
+  await fill("[name=client]", "João Almeida");
+  await fill("[name=project]", "Instalação residencial");
+  for (const [j, v] of [
+    "Inversor 6 kW",
+    "1",
+    "2300",
+    "3200",
+    "Marcos Silva",
+    "600",
+    "1200",
+  ].entries())
+    await page.locator("section input").nth(j).fill(v);
+  await page.getByText("34,09%").waitFor();
+  await capture("projeto");
+  await click("#add");
+  await click(".remove");
+  for (const [category, name, value] of [
+    ["Produto", "produto", "3.200,00"],
+    ["Mão de obra", "servico", "1.200,00"],
+    ["Projeto", "completo", "4.400,00"],
+  ]) {
+    await click('[data-category="' + category + '"]');
+    assert((await page.locator(".summary").innerText()).includes(value));
+    await capture(name);
+  }
+  await fill("[name=client]", "<img src=x onerror=alert(1)>");
+  await page.route("**/__demo", (r) => r.abort(), { times: 2 });
+  await click("#sale .primary");
+  await page.getByText(/Gravação não confirmada/).waitFor();
+  assert.equal(
+    await page.inputValue("[name=project]"),
+    "Instalação residencial",
+  );
+  await page.locator("#sale").evaluate((f) => {
+    f.requestSubmit();
+    f.requestSubmit();
+  });
+  await page.waitForSelector(".record");
+  assert.equal(await page.locator(".record").count(), 33);
+  await click(".record");
+  assert.equal(await page.locator("dialog img").count(), 0);
+  await click("#edit");
+  await fill("[name=project]", "Correção");
+  await click("#sale .primary");
+  await page.locator(".record").first().waitFor();
+  assert.match(await page.locator(".record").first().innerText(), /Correção/);
+  await click("#avatar");
+  await click("dialog .primary");
+  await page.waitForSelector("#login");
+  assert.deepEqual(errors, []);
+  console.log("Navegação, vendas, correção, larguras e PDFs OK");
+} finally {
+  await browser.close();
+  await server?.close();
+}

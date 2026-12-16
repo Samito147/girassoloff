@@ -1,0 +1,19 @@
+# Implantação, banco e recuperação
+
+1. Confirme o projeto Supabase exclusivo da empresa em ambiente de homologação. Use PostgreSQL 15 ou posterior, Auth e API do esquema public. Faça backup e confira objetos preexistentes antes de aplicar a migração de supabase/migrations pelo fluxo SQL autorizado. Ela cria as estruturas em uma transação e pressupõe nomes livres. Não reaplique sobre estruturas já existentes.
+2. Desative cadastro público no Auth e convide contas individuais. Por canal administrativo restrito, insira em public.profiles o id de auth.users, name e active=true. Admin é falso por padrão. Confirme a política de administradores antes de liberar. Um perfil sem autorização permanece inativo.
+3. Preencha VITE_SUPABASE_URL (URL HTTPS do projeto) e VITE_SUPABASE_PUBLISHABLE_KEY (chave pública sb_publishable_) no ambiente de build. Localmente pode usar .env.local conforme .env.example. Tudo que começa por VITE_ pode aparecer no pacote. Nunca use chave secreta, service role ou senha. A política CSP da Vercel permite conexão HTTPS com subdomínios supabase.co. Revise a política se usar domínio próprio.
+4. Teste com duas contas comuns e uma administrativa no projeto autorizado. Confira login, expiração, acesso negado para inativo, leitura compartilhada, escrita somente por RPC, correções, autoria original, histórico e PDFs. Revalide limites do PostgREST e carga com volumes representativos.
+5. Com autorização de publicação, envie o commit revisado ao repositório confirmado e configure a raiz na Vercel, Node 24, npm ci, npm run build e saída dist. Configure variáveis por ambiente antes de reconstruir. Confira a página raiz, sessão, cabeçalhos e relatórios no destino. Não exponha o servidor Vite nem os testes.
+
+## Segurança e transações
+
+profiles controla acesso, sales usa UUID e código identity, sale_items guarda produtos e serviço (name é o técnico em S), sale_history conserva ator, chave, payload e estados completos. RLS exige perfil ativo para leitura compartilhada da empresa, inclusive histórico. Não há isolamento entre empresas no mesmo banco. Não há escrita direta de usuários. A função save_sale usa auth.uid(), search_path vazio, privilégios restritos e valida categoria, itens e versão. Admin pode corrigir vendas de terceiros. Erros revertem a operação. Uma chave por ator é serializada com trava transacional e retorna o recibo original se o conteúdo coincidir. A correção bloqueia a venda e exige a versão corrente. A sequência pode ter lacunas.
+
+O navegador guarda um hash e a chave da tentativa pendente no armazenamento local. Se houver dúvida após envio, mantenha o conteúdo original e tente novamente no mesmo navegador para consultar o recibo antes da escrita. Antes de mudar conteúdo, limpar dados ou trocar de dispositivo, confira a venda no Dashboard e o histórico por canal autorizado. Uma edição concorrente exige reabrir a versão atual. Não existe exclusão na interface.
+
+snapshot retorna um JSON com os registros desde o mês anterior em uma única consulta. O Dashboard e os PDFs usam a mesma fotografia. Atualize o Dashboard para capturar alterações feitas por terceiros. Os períodos são civis em America/Bahia, início inclusivo e fim exclusivo. O PDF indica o limite exclusivo. O volume da resposta e o consumo de memória crescem com os itens. Antes de ampliar o uso, meça latência e tamanho e considere agregação no servidor.
+
+## Recuperação
+
+Recupere o código do commit local ou do pacote de entrega, preserve alterações locais, reinstale com o lockfile e repita as verificações do README. Reiniciar a demonstração restaura as fixtures. Em produção suspenda novas gravações durante incidentes, preserve recibos, volte à versão compatível da aplicação e restaure o backup em ambiente separado para conferência. Reconcilie vendas, itens e histórico antes de redirecionar o tráfego. Não remova tabelas para tentar reaplicar a migração.

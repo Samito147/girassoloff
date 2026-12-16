@@ -1,0 +1,12 @@
+# DEV ROADMAP FUSION 1.0 · COM-00.01
+
+| Etapa | Situação |
+|---|---|
+| COM-01.01 a 01.05 · SP01 | Fundação, SQL, autenticação, Titanium e responsividade implementados localmente. Auth depende de validação externa. |
+| COM-02.01 a 02.05 · SP02 | Formulário, finanças, transações, painel e correções verificados no ambiente isolado. |
+| COM-03.01 a 03.05 · SP03 | Consolidação, PDFs, filtros e conferência local concluídos. |
+| COM-04.01 e 04.03 | Revisão técnica e refinamento local realizados. |
+| COM-04.02 | Integração local executada. Falta projeto Supabase autorizado para validar o serviço real. |
+| COM-04.04 e 04.05 | Publicação e homologação pendentes. |
+
+SAVE POINT local COM-SP03. Há 17 de 20 etapas com entrega local, equivalentes a 85% pelo peso do cronograma. COM-SP-FINAL continua aberto. Retome pela validação externa em docs/DEPLOYMENT.md. Confirme usuários, administradores, nome comercial e eventual logomarca antes da publicação. Não houve push, deploy, publicação do ambiente nem aceite do proprietário.
