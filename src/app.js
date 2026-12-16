@@ -103,7 +103,9 @@ async function session(id, event) {
     signingOut = false;
     return authForm(
       !api.configured
-        ? "Supabase ainda não configurado."
+        ? window.isSecureContext
+          ? "Supabase ainda não configurado."
+          : "Use o endereço HTTPS da empresa com o certificado instalado."
         : expired
           ? "Sessão encerrada. Entre novamente."
           : "",
@@ -117,10 +119,16 @@ async function session(id, event) {
       return completeProfile(() => session(id), signOut);
     user = profile;
     if (event === "SIGNED_IN") toast("Login realizado com sucesso");
-  } catch {
+  } catch (error) {
     if (current !== revision) return;
-    toast("Não foi possível carregar seu perfil", "error");
-    authForm("Perfil indisponível. Verifique sua conexão e autorização.");
+    const message =
+      error.code === "PGRST116"
+        ? "Conta autenticada, mas sem perfil comercial ativo. Fale com o responsável."
+        : error.network
+          ? "Falha de conexão ao consultar o perfil. Verifique a internet."
+          : "Perfil indisponível. Verifique sua conexão e autorização.";
+    toast(message, "error");
+    authForm(message);
     main.insertAdjacentHTML("beforeend", '<button id="exit">Sair</button>');
     $("#exit").onclick = signOut;
     return;

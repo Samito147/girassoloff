@@ -19,3 +19,7 @@ Desktop a partir de 900 px, login por e-mail e senha, novo cabeçalho SVG, carre
 ## Cadastro, autoria e sessão
 
 A aplicação mantém sessão por navegador, oferece cadastro via servidor privado e solicita a identificação de perfis antigos. Aplique a migração de perfis e configure a chave no servidor conforme [o guia](CADASTRO.md). Validação no serviço de produção ainda pendente.
+
+## Rede interna
+
+Implementados servidor HTTPS em porta 5175, certificado por IP, cadastro restrito à rede, visibilidade de senha e diagnóstico de login. Testes de integração com identidade simulada aprovados em Linux. Pendente instalação dos certificados e teste com as contas reais nos computadores Windows. Veja [REDE.md](REDE.md).

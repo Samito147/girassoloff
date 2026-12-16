@@ -770,3 +770,27 @@ output[popover] {
     margin-bottom: 14px;
   }
 }
+.password-box {
+  position: relative;
+}
+.password-box input {
+  padding-right: 48px;
+}
+.password-box button {
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  bottom: 1px;
+  width: 42px;
+  border: none;
+}
+.password-box svg.lucide {
+  height: 18px;
+  width: 18px;
+}
+#caps[hidden] {
+  display: none;
+}
+#caps {
+  color: var(--loss);
+}

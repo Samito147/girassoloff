@@ -1,5 +1,9 @@
 # Girassol Energia Solar · Controle comercial
 
+## Rede da empresa
+
+Siga [a instalação HTTPS na porta 5175](docs/REDE.md) e use `npm run rede` no computador servidor. O modo de desenvolvimento é reservado ao próprio PC.
+
 Dashboard e Vendas com autenticação do Supabase. Resultado bruto comercial simplificado em reais. O aplicativo não possui dados de demonstração e grava no projeto conectado.
 
 ## Cadastro e atualização

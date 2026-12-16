@@ -11,7 +11,7 @@ export default defineConfig(({ mode }) => {
     server.middlewares.use("/api/register", register);
   }
   return {
-    server: { port: 5173, strictPort: true },
+    server: { port: 5175, strictPort: true },
     plugins: [
       {
         name: "girassol-registration",

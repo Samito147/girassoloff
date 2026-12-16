@@ -1,3 +1,4 @@
+import { sameNetwork, port } from "./addresses.js";
 import { createClient } from "@supabase/supabase-js";
 import { normalizeName, validateRegistration } from "../src/identity.js";
 
@@ -23,8 +24,22 @@ export function registrationHandler(config, create = createClient) {
         req.socket.remoteAddress,
       ) &&
       /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host);
-    const privateSite = origin && origin === "https://" + host && !config.local;
+    const privateSite =
+      origin && origin === "https://" + host && !config.local && !config.lan;
+    const allowed = config.GIRASSOL_CADASTRO_IPS?.split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const lan =
+      config.lan &&
+      req.socket.encrypted &&
+      host === config.lan + ":" + port &&
+      req.headers.origin === "https://" + host &&
+      sameNetwork(config.lan, req.socket.remoteAddress) &&
+      (!allowed?.length ||
+        allowed.includes(req.socket.remoteAddress) ||
+        req.socket.remoteAddress === config.lan);
     if (!(
+      lan ||
       (local && req.headers.origin === "http://" + host) ||
       (privateSite && req.headers.origin === origin)
     ))

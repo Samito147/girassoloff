@@ -7,7 +7,9 @@ const key =
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
   "sb_publishable__FWpoUJzNmyEFyUit6PpWA_u2jvV_y0";
 const client =
-  url?.startsWith("https://") && key?.startsWith("sb_publishable_")
+  window.isSecureContext &&
+  url?.startsWith("https://") &&
+  key?.startsWith("sb_publishable_")
     ? createClient(url, key, {
         auth: {
           persistSession: true,
@@ -29,7 +31,11 @@ export function watch(onChange) {
 function unwrap({ error, data }) {
   if (error) {
     console.warn("API", error.code || error.status);
-    throw Error("API");
+    throw Object.assign(Error("API"), {
+      code: error.code,
+      status: error.status,
+      network: error.name === "AuthRetryableFetchError" || error.status === 0,
+    });
   }
   return data;
 }

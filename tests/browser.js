@@ -101,7 +101,14 @@ try {
     const reply = (json, status = 200) =>
       route.fulfill({ json, headers, status });
     if (url.pathname.endsWith("/token")) {
-      if (!accepted) return reply({ message: "Invalid credentials" }, 400);
+      if (!accepted)
+        return reply(
+          {
+            error_code: "invalid_credentials",
+            message: "Invalid login credentials",
+          },
+          400,
+        );
       return reply({
         access_token: crypto.randomUUID(),
         refresh_token: crypto.randomUUID(),
@@ -125,13 +132,23 @@ try {
   });
   await page.fill("input[type=email]", "teste@example.invalid");
   await page.fill("input[type=password]", crypto.randomUUID());
-  await click("#login button");
+  await click(".password-box button");
+  assert.equal(
+    await page.locator("[name=password]").getAttribute("type"),
+    "text",
+  );
+  await click(".password-box button");
+  assert.equal(
+    await page.locator("[name=password]").getAttribute("type"),
+    "password",
+  );
+  await click("#login .primary");
   await page
     .locator("#login [role=alert]")
-    .filter({ hasText: /Não foi possível entrar/ })
+    .filter({ hasText: /E-mail ou senha incorretos/ })
     .waitFor();
   accepted = true;
-  await click("#login button");
+  await click("#login .primary");
   await page.waitForSelector("#period");
   await page.getByText("Nenhuma venda neste período.").waitFor();
   await page.locator("output").filter({ hasText: "Login realizado" }).waitFor();
@@ -146,7 +163,7 @@ try {
   // Sessão expirada e renovação recusada pelo transporte isolado.
   await page.fill("input[type=email]", "teste@example.invalid");
   await page.fill("input[type=password]", crypto.randomUUID());
-  await click("#login button");
+  await click("#login .primary");
   await page.waitForSelector("#period");
   await page.evaluate(() => {
     const k = Object.keys(localStorage).find((k) => k.endsWith("auth-token"));
@@ -162,7 +179,7 @@ try {
   accepted = true;
   await page.fill("input[type=email]", "teste@example.invalid");
   await page.fill("input[type=password]", crypto.randomUUID());
-  await click("#login button");
+  await click("#login .primary");
   await page.waitForSelector(".record");
   assert.equal(await page.locator(".record").count(), 32);
   await page.waitForSelector("output:empty", { state: "attached" });

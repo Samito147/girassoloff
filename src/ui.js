@@ -1,5 +1,7 @@
 import {
   createIcons,
+  Eye,
+  EyeOff,
   LayoutDashboard,
   ReceiptText,
   FileDown,
@@ -18,6 +20,8 @@ import { categories, money, percent, sum } from "./finance.js";
 export const icons = () =>
   createIcons({
     icons: {
+      Eye,
+      EyeOff,
       LayoutDashboard,
       ReceiptText,
       FileDown,
