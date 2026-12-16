@@ -75,14 +75,14 @@ export function dashboard(snapshot, period) {
   return `<h1>Visão geral</h1><p>Acompanhe seus resultados comerciais.</p>
  <div class="row tools"><select aria-label="Período" id="period">${options(periods, period)}</select><button id="report">${icon("file-down")}Relatório PDF</button></div>
  <div class="grid">${stats.map(([title, image, value, hint], i) => `<article><div class="row">${title}<span class="badge">${icon(image)}</span></div><h2 class="${i === 3 ? loss || "blue" : ""}">${money(value)}</h2><small>${hint}</small></article>`).join("")}</div>
- <article><div class="row"><div><h3>Resultado comercial</h3><p>Composição da receita</p></div>${icon("chart-pie")}</div>
+ <div class="charts"><article><div class="row"><div><h3>Resultado comercial</h3><p>Composição da receita</p></div>${icon("chart-pie")}</div>
  <div class="composition"><svg viewBox="0 0 110 110" role="img" aria-label="Margem ${label}">
  <circle cx="55" cy="55" r="43" stroke="var(--border)" stroke-width="12" fill="none"/>
  ${t.margin > 0 ? `<circle cx="55" cy="55" r="43" pathLength="100" stroke-dasharray="${t.margin} 100" transform="rotate(-90 55 55)" stroke-linecap="round" stroke="var(--blue)" stroke-width="12" fill="none"/>` : ""}
  <text x="55" y="54" text-anchor="middle" font-size="${Math.min(21, 100 / label.length)}" font-weight="500" fill="var(--${loss || "ink"})">${label}</text>
  <text x="55" y="68" text-anchor="middle" font-size="9" fill="var(--muted)">MARGEM</text></svg>
  <div>${["Receita", "Custos diretos", "Lucro bruto"].map((l, i) => `<div class="metric"><p>${l}</p><b class="${i === 2 ? loss : ""}">${money([t.revenue, t.cost, t.profit][i])}</b></div>`).join("")}</div></div></article>
- <article><div class="row"><h3>Evolução das vendas</h3>${icon("chart-column-increasing")}</div>${chart(rows, snapshot.today, period)}</article>
+ <article><div class="row"><h3>Evolução das vendas</h3>${icon("chart-column-increasing")}</div>${chart(rows, snapshot.today, period)}</article></div>
  <article><div class="row"><h3>Registros recentes</h3><button class="link" id="new">Nova venda +</button></div>
- ${rows.map((s) => `<button class="record" data-id="${s.id}"><span class="badge">${categoryIcon(s.category)}</span><span>${esc(s.project || (s.category === "Produto" ? s.items[0].name : s.client))}<small>${code(s)} · ${s.category}</small></span><span>${money(s.revenue)}<small class="${s.profit < 0 ? "loss" : ""}">${percent(s.margin, 1)}</small></span></button>`).join("") || "<p>Nenhuma venda neste período.</p>"}</article>`;
+ ${rows.map((s) => `<button class="record" data-id="${s.id}"><span class="badge">${categoryIcon(s.category)}</span><span>${esc(s.category === "Produto" ? s.items[0].name : s.client)}<small>${code(s)} · ${s.category}</small><small class="author">Registrada por ${esc(s.responsible)}</small></span><span>${money(s.revenue)}<small class="${s.profit < 0 ? "loss" : ""}">${percent(s.margin, 1)}</small></span></button>`).join("") || "<p>Nenhuma venda neste período.</p>"}</article>`;
 }

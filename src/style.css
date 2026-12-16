@@ -126,32 +126,12 @@ header {
   color: white;
   margin-bottom: 18px;
 }
-.logo {
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.6px;
-}
-.logo small {
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--sub);
-  font-size: 10px;
-  margin: 0;
-}
 .badge {
   width: 34px;
   height: 34px;
   border-radius: 8px;
   background: var(--support);
   flex-shrink: 0;
-}
-.logo .badge {
-  background: var(--blue);
-}
-.logo svg.lucide {
-  color: white;
-  width: 19px;
-  height: 19px;
 }
 #avatar {
   border-radius: 50%;
@@ -320,17 +300,11 @@ strong {
   text-align: right;
   flex-shrink: 0;
 }
-footer,
-aside {
+footer {
   text-align: center;
   color: var(--muted);
   font-size: 10px;
   padding: 16px 0;
-}
-aside {
-  background: var(--support);
-  padding: 4px;
-  color: var(--blue);
 }
 label {
   display: block;
@@ -398,14 +372,6 @@ section > label {
   min-height: 42px;
   font-weight: 600;
 }
-#login {
-  max-width: 370px;
-  margin: 15vh auto 0;
-  padding: 24px;
-}
-#login small {
-  color: var(--muted);
-}
 dialog {
   margin: auto;
   width: min(94%, 460px);
@@ -471,5 +437,306 @@ output:not(:empty) {
   }
   .record {
     font-size: 12px;
+  }
+}
+/* Marca e estados de transição */
+.logo {
+  gap: 9px;
+  color: var(--ink);
+  width: 222px;
+  max-width: 80%;
+}
+.logo .flower {
+  width: 21%;
+  flex: none;
+}
+.logo svg:last-child {
+  width: 74%;
+}
+header .logo {
+  color: white;
+}
+.loading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.loading .flower {
+  width: 84px;
+  overflow: visible;
+}
+.loading .petals {
+  animation: orbit 3s linear infinite;
+  transform-origin: 0 0;
+}
+.loading path:only-child {
+  animation: breathe 1.5s ease-in-out infinite;
+}
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes breathe {
+  0%,
+  100% {
+    transform: translateY(3px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading * {
+    animation: none !important;
+  }
+}
+#login {
+  margin: clamp(20px, calc(48svh - 190px), 32vh) auto 0;
+  padding: 30px;
+  max-width: 398px;
+  box-shadow: 0 12px 40px #26323f0c;
+}
+#login .logo {
+  margin: 0 auto 28px;
+  width: 250px;
+  max-width: 100%;
+}
+#login label {
+  margin-top: 18px;
+  font-size: 13px;
+}
+#login input {
+  min-height: 44px;
+}
+#login .primary {
+  margin-top: 22px;
+}
+#login p[role="alert"]:not(:empty) {
+  margin-top: 14px;
+}
+output:not(:empty) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: 92vw;
+  text-align: left;
+  border-radius: 12px;
+  box-shadow: 0 6px 24px #26323f33;
+  padding: 12px 18px;
+  pointer-events: none;
+  z-index: 2;
+}
+output:not(:empty)::before {
+  content: "✓";
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #d5f2e7;
+  color: #19654b;
+  font-weight: 700;
+  flex: none;
+}
+output[data-kind="error"]:not(:empty)::before {
+  content: "!";
+  color: var(--loss);
+  background: #ffe4df;
+}
+.seller {
+  margin-top: 18px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 12px;
+}
+.seller b {
+  text-align: right;
+  color: var(--blue);
+}
+.author {
+  color: var(--blue);
+}
+.record > span:nth-child(2) {
+  min-width: 0;
+}
+.sale-fields > h3:first-child {
+  margin: 0;
+}
+@media (min-width: 900px) {
+  main {
+    max-width: 1480px;
+    width: 95%;
+    padding: 22px 0;
+  }
+  header {
+    display: grid;
+    grid-template-columns: 1fr minmax(400px, 45%) 1fr;
+    align-items: center;
+    padding: 12px 22px;
+    margin-bottom: 24px;
+  }
+  header .row {
+    display: contents;
+  }
+  header nav {
+    margin: 0;
+    grid-column: 2;
+    grid-row: 1;
+  }
+  header nav button {
+    min-height: 42px;
+  }
+  #avatar {
+    grid-column: 3;
+    justify-self: end;
+    width: 38px;
+    height: 38px;
+  }
+  #page {
+    position: relative;
+  }
+  #page > h1 {
+    font-size: 24px;
+  }
+  #page > .tools {
+    position: absolute;
+    right: 0;
+    top: 4px;
+    gap: 12px;
+  }
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .grid article,
+  article {
+    padding: 18px 20px;
+  }
+  .grid h2 {
+    font-size: clamp(18px, 1.6vw, 24px);
+  }
+  .grid .row {
+    font-size: 14px;
+  }
+  .grid small,
+  .record small {
+    font-size: 12px;
+  }
+  .grid .badge {
+    width: 32px;
+    height: 32px;
+  }
+  .grid .badge svg {
+    width: 16px;
+  }
+  .charts {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: 16px;
+  }
+  article {
+    margin-top: 16px;
+  }
+  .charts article {
+    display: flex;
+    flex-direction: column;
+  }
+  .composition {
+    flex: 1;
+    gap: 6%;
+    justify-content: center;
+  }
+  .composition svg {
+    width: 48%;
+  }
+  .metric {
+    margin: 18px 0;
+  }
+  .metric b {
+    font-size: clamp(14px, 1.2vw, 18px);
+  }
+  .bars {
+    height: clamp(218px, 18vw, 275px);
+  }
+  h3 {
+    font-size: 16px;
+  }
+  .record {
+    gap: 14px;
+    font-size: 14px;
+    padding: 12px 4px;
+  }
+  .record > span:nth-child(2) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    flex: 1;
+    gap: 2px 24px;
+    align-items: center;
+  }
+  .record small {
+    margin: 0;
+  }
+  .author {
+    grid-column: 2;
+    grid-row: 1/3;
+    justify-self: center;
+    background: var(--support);
+    padding: 5px 12px;
+    border-radius: 20px;
+  }
+  #sale {
+    margin-top: 20px;
+    padding: 24px;
+  }
+  #sale > fieldset {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+  .sale-totals {
+    position: sticky;
+    top: 24px;
+  }
+  .seller {
+    margin: 0;
+  }
+  #sale label {
+    font-size: 13px;
+  }
+  #sale input,
+  #sale nav button {
+    min-height: 42px;
+  }
+  #sale section {
+    padding: 16px;
+  }
+  #sale .row {
+    gap: 14px;
+  }
+  #sale .summary .row {
+    margin-top: 14px;
+  }
+  .summary h2 {
+    font-size: 21px;
+  }
+}
+@media (max-width: 540px) {
+  .logo {
+    width: 188px;
+  }
+  .record .author {
+    font-size: 10px;
+  }
+  .record span:last-child {
+    max-width: 43%;
   }
 }

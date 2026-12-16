@@ -1,9 +1,9 @@
 import { categories, parse, calculate, money, code, date } from "./finance";
 import { icon, categoryIcon, summary, esc, icons, $, modal, toast } from "./ui";
-import { demo, save } from "./api";
+import { save } from "./api";
 export function details(s, user, edit) {
   modal(`<h2>${code(s)} · ${s.category}</h2><p>${date(s.created_at)} · ${esc(s.responsible)}</p>
- <h3>Cliente</h3>${esc(s.client)}${s.project ? "<h3>Nome do projeto</h3>" + esc(s.project) : ""}
+ <h3>Cliente</h3>${esc(s.client)}
  ${s.items
    .map(
      (
@@ -34,13 +34,12 @@ export function form(user, done, s) {
     service = s?.items.find((i) => i.kind === "S");
   $("#page").innerHTML =
     `<h1>${s ? "Corrigir venda " + code(s) : "Nova venda"}</h1><p>${s ? "Atualize os dados da operação." : "Registre uma nova operação comercial."}</p>
- <form id="sale"><fieldset><h3>Categoria da venda</h3><nav>${categories.map((c) => `<button type="button" data-category="${c}">${categoryIcon(c)}${c}</button>`).join("")}</nav>
+ <form id="sale"><fieldset><div class="sale-fields"><h3>Categoria da venda</h3><nav>${categories.map((c) => `<button type="button" data-category="${c}">${categoryIcon(c)}${c}</button>`).join("")}</nav>
  ${field("Cliente", "client", s?.client)}
- <fieldset id="project">${field("Nome do projeto", "project", s?.project)}</fieldset>
  <fieldset id="products"><h3>${icon("package")}Produtos</h3><div id="items">${ps?.length ? ps.map((p, j) => product(p, j > 0)).join("") : product()}</div><button type="button" id="add">${icon("plus")}Adicionar produto</button></fieldset>
  <fieldset id="service"><h3>${icon("wrench")}Mão de obra</h3><section data-kind="S">${field("Nome do técnico", "name", service?.name)}<div class="row">${field("Custo do serviço", "cost", service?.cost, 2)}${field("Valor cobrado", "price", service?.price, 2)}</div></section></fieldset>
- <section class="summary" aria-live="polite"></section><p role="alert"></p>
- <button class="primary">${icon("check")}${s ? "Salvar correção" : "Registrar venda"}</button></fieldset></form>`;
+ </div><div class="sale-totals"><div class="seller">Registrada por <b>${esc(s?.responsible || user.name)}</b></div><section class="summary" aria-live="polite"></section><p role="alert"></p>
+ <button class="primary">${icon("check")}${s ? "Salvar correção" : "Registrar venda"}</button></div></fieldset></form>`;
   const f = $("#sale"),
     fieldset = f.firstElementChild,
     alert = f.querySelector("[role=alert]");
@@ -90,9 +89,7 @@ export function form(user, done, s) {
           category,
           client: f.elements.client.value.trim(),
           items,
-          ...(category === "Projeto"
-            ? { project: $("#project input").value.trim() }
-            : {}),
+
           ...(s ? { id: s.id, version: s.version } : {}),
         };
     } catch {
@@ -104,7 +101,6 @@ export function form(user, done, s) {
     for (const b of f.querySelectorAll("[data-category]"))
       b.setAttribute("aria-pressed", b.dataset.category === c);
     for (const [id, hide] of [
-      ["project", c !== "Projeto"],
       ["products", c === "Mão de obra"],
       ["service", c === "Produto"],
     ]) {
@@ -119,7 +115,7 @@ export function form(user, done, s) {
     if (b.dataset.category) choose(b.dataset.category);
     if (b.id === "add") {
       if ($("#items").children.length >= 99)
-        return toast("Limite de produtos atingido.");
+        return toast("Limite de produtos atingido.", "error");
       $("#items").insertAdjacentHTML("beforeend", product({}, true));
       icons();
       $("#items").lastElementChild.querySelector("input").focus();
@@ -147,14 +143,12 @@ export function form(user, done, s) {
     try {
       await save(user, data);
       if (!f.isConnected) return;
-      toast(
-        (demo ? "Demonstração local · " : "") +
-          (s ? "Correção concluída" : "Venda registrada"),
-      );
+      toast(s ? "Correção concluída" : "Venda registrada");
       done();
     } catch {
       alert.textContent =
         "Gravação não confirmada. Confira a conexão e a versão da venda antes de tentar novamente.";
+      toast("Falha ao salvar a venda", "error");
       fieldset.disabled = false;
     }
   };

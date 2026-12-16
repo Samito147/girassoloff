@@ -1,18 +1,16 @@
-# Comercial · COM-00.01 REV02
+# Girassol Energia Solar · Controle comercial
 
-Controle de resultado bruto simplificado de uma empresa. Há duas abas, Dashboard e Vendas. Os valores não representam caixa, lucro líquido ou DRE. Nome provisório centralizado em src/finance.js.
+Dashboard e Vendas com autenticação do Supabase. Resultado bruto comercial simplificado em reais. O aplicativo não possui dados de demonstração e grava no projeto conectado.
 
-## Abrir
+## Primeiro acesso
 
-No computador da nuvem, use http://localhost:5173/ e **Abrir demonstração** quando o servidor de demonstração estiver ativo. O endereço é interno. A demonstração tem 32 vendas fictícias, usa PostgreSQL em memória, perde alterações ao reiniciar e nunca deve receber dados reais.
+1. O proprietário deve preparar o banco uma vez conforme [instalação do Supabase](supabase/README.md). Se a instalação já foi concluída, pule esta etapa.
+2. Na raiz do projeto, com Node 24 e npm 11, execute `npm ci` e depois `npm run dev`. Abra o endereço indicado pelo Vite e use o e-mail e a senha cadastrados. O comando antigo `npm run demo` também abre o login real.
+3. Confira o nome do usuário e os totais do painel. Uma venda enviada com sucesso fica registrada no Supabase. Evite dados fictícios. Não há exclusão pela interface.
 
-Para reproduzir, use Node 24 e npm 11 na raiz. Execute `npm ci`, depois `npm run demo` para demonstração ou `npm run dev` para Supabase. Confira a porta indicada pelo Vite. O modo normal bloqueia o login sem configuração. A página única trata a sessão sem rotas extras.
+## Testes isolados
 
-## Verificar
-
-- `npm run check` verifica formatação. `npm test` executa testes financeiros e PostgreSQL em memória.
-- `npm run e2e` requer porta 5188 livre, Chromium em /usr/bin/chromium ou CHROMIUM_PATH e Poppler (pdftotext, pdftoppm). Recria docs/evidencias com dados fictícios.
-- `npm run build` gera dist. O build exclui o servidor de demonstração.
-- [Implantação, segurança e recuperação](docs/DEPLOYMENT.md)
-- [Relatório técnico e evidências](docs/TEST_REPORT.md)
-- [Cronograma e retomada](docs/ROADMAP.md)
+- `npm test` testa o motor financeiro, as regras de acesso e o SQL em memória.
+- `npm run e2e` usa Chromium, porta 5188 e Poppler (pdftotext, pdftoppm). Configure CHROMIUM_PATH se necessário. Usa transporte de teste do SDK e PostgreSQL em memória. Atualiza docs/evidencias com dados fictícios.
+- `npm run check` verifica formatação. `npm run build` gera dist.
+- [Implantação e segurança](docs/DEPLOYMENT.md) · [Testes](docs/TEST_REPORT.md) · [Progresso](docs/ROADMAP.md)

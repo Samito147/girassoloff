@@ -1,10 +1,9 @@
 # Implantação, banco e recuperação
 
-1. Confirme o projeto Supabase exclusivo da empresa em ambiente de homologação. Use PostgreSQL 15 ou posterior, Auth e API do esquema public. Faça backup e confira objetos preexistentes antes de aplicar a migração de supabase/migrations pelo fluxo SQL autorizado. Ela cria as estruturas em uma transação e pressupõe nomes livres. Não reaplique sobre estruturas já existentes.
-2. Desative cadastro público no Auth e convide contas individuais. Por canal administrativo restrito, insira em public.profiles o id de auth.users, name e active=true. Admin é falso por padrão. Confirme a política de administradores antes de liberar. Um perfil sem autorização permanece inativo.
-3. Preencha VITE_SUPABASE_URL (URL HTTPS do projeto) e VITE_SUPABASE_PUBLISHABLE_KEY (chave pública sb_publishable_) no ambiente de build. Localmente pode usar .env.local conforme .env.example. Tudo que começa por VITE_ pode aparecer no pacote. Nunca use chave secreta, service role ou senha. A política CSP da Vercel permite conexão HTTPS com subdomínios supabase.co. Revise a política se usar domínio próprio.
-4. Teste com duas contas comuns e uma administrativa no projeto autorizado. Confira login, expiração, acesso negado para inativo, leitura compartilhada, escrita somente por RPC, correções, autoria original, histórico e PDFs. Revalide limites do PostgREST e carga com volumes representativos.
-5. Com autorização de publicação, envie o commit revisado ao repositório confirmado e configure a raiz na Vercel, Node 24, npm ci, npm run build e saída dist. Configure variáveis por ambiente antes de reconstruir. Confira a página raiz, sessão, cabeçalhos e relatórios no destino. Não exponha o servidor Vite nem os testes.
+1. Siga [o guia de instalação](../supabase/README.md) no projeto dedicado à empresa. Confirme backup, política de administradores e desativação de cadastro público.
+2. O cliente em src/api.js usa a URL e a chave publicável da Girassol. Para outro ambiente, forneça em conjunto VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY em .env.local ou nas variáveis de build. Nunca preencha VITE_ com senha, service role ou token de administração. A CSP permite Supabase em HTTPS.
+3. Teste com duas contas comuns e uma administrativa no projeto autorizado. Confira login, expiração, acesso negado para inativo, leitura compartilhada, escrita somente por RPC, correções, autoria original, histórico e PDFs. Revalide limites do PostgREST e carga com volumes representativos.
+4. Com autorização de publicação, envie o commit revisado ao repositório confirmado e configure a raiz na Vercel, Node 24, npm ci, npm run build e saída dist. Configure variáveis por ambiente antes de reconstruir. Confira a página raiz, sessão, cabeçalhos e relatórios no destino. Não exponha o servidor Vite nem os testes.
 
 ## Segurança e transações
 
@@ -16,4 +15,4 @@ snapshot retorna um JSON com os registros desde o mês anterior em uma única co
 
 ## Recuperação
 
-Recupere o código do commit local ou do pacote de entrega, preserve alterações locais, reinstale com o lockfile e repita as verificações do README. Reiniciar a demonstração restaura as fixtures. Em produção suspenda novas gravações durante incidentes, preserve recibos, volte à versão compatível da aplicação e restaure o backup em ambiente separado para conferência. Reconcilie vendas, itens e histórico antes de redirecionar o tráfego. Não remova tabelas para tentar reaplicar a migração.
+Recupere o código do commit local ou do pacote de entrega, preserve alterações locais, reinstale com o lockfile e repita as verificações do README. Os dados da aplicação são persistentes e independem do processo Vite. Em produção suspenda novas gravações durante incidentes, preserve recibos, volte à versão compatível da aplicação e restaure o backup em ambiente separado para conferência. Reconcilie vendas, itens e histórico antes de redirecionar o tráfego. Não remova tabelas para tentar reaplicar a migração.

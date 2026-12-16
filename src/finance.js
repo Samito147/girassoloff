@@ -1,4 +1,4 @@
-export const brand = "Comercial",
+export const brand = "Girassol Energia Solar",
   categories = ["Projeto", "Produto", "Mão de obra"],
   periods = ["Este mês", "Mês anterior", "Últimos 7 dias"];
 export const money = (n) =>

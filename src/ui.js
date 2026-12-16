@@ -1,6 +1,5 @@
 import {
   createIcons,
-  ChartNoAxesCombined,
   LayoutDashboard,
   ReceiptText,
   FileDown,
@@ -19,7 +18,6 @@ import { categories, money, percent, sum } from "./finance.js";
 export const icons = () =>
   createIcons({
     icons: {
-      ChartNoAxesCombined,
       LayoutDashboard,
       ReceiptText,
       FileDown,
@@ -68,7 +66,8 @@ export function modal(html) {
   d.showModal();
 }
 let timer;
-export function toast(message) {
+export function toast(message, kind = "success") {
+  $("output").dataset.kind = kind;
   clearTimeout(timer);
   $("output").textContent = message;
   timer = setTimeout(() => ($("output").textContent = ""), 4500);

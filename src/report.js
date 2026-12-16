@@ -13,7 +13,7 @@ import {
   line,
 } from "./finance";
 import { selected, interval } from "./dashboard";
-import { $, options, modal } from "./ui";
+import { $, options, modal, toast } from "./ui";
 export function pdf(rows, type, filters, issuer) {
   const doc = new jsPDF({ format: "a4" }),
     t = sum(rows),
@@ -94,7 +94,7 @@ export function pdf(rows, type, filters, issuer) {
             date(r.created_at),
             r.category,
             "Cliente · " + r.client,
-            r.project,
+
             "Autor · " + r.responsible,
           ]
             .filter(Boolean)
@@ -149,7 +149,7 @@ export function pdf(rows, type, filters, issuer) {
       .setFont("helvetica", "bold")
       .setTextColor("#FFFFFF")
       .setFontSize(12)
-      .text(brand + ".", 18, 19)
+      .text(brand, 18, 19)
       .setFontSize(10)
       .text("Relatório de resultado bruto · " + type, 192, 19, {
         align: "right",
@@ -193,8 +193,9 @@ export function report(snapshot, period, user) {
           people.get(id) || "Todos",
         ].join(" · "),
         user.name,
-      ).save("Comercial-" + type + ".pdf");
+      ).save("Girassol-" + type + ".pdf");
       $("dialog").close();
+      toast("PDF gerado");
     } catch {
       $("dialog p").textContent = "Não foi possível gerar o PDF.";
       b.disabled = false;

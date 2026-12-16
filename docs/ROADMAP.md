@@ -9,4 +9,9 @@
 | COM-04.02 | Integração local executada. Falta projeto Supabase autorizado para validar o serviço real. |
 | COM-04.04 e 04.05 | Publicação e homologação pendentes. |
 
-SAVE POINT local COM-SP03. Há 17 de 20 etapas com entrega local, equivalentes a 85% pelo peso do cronograma. COM-SP-FINAL continua aberto. Retome pela validação externa em docs/DEPLOYMENT.md. Confirme usuários, administradores, nome comercial e eventual logomarca antes da publicação. Não houve push, deploy, publicação do ambiente nem aceite do proprietário.
+SAVE POINT local COM-SP03. Há 17 de 20 etapas com entrega local, equivalentes a 85% pelo peso do cronograma. COM-SP-FINAL continua aberto. Retome pela validação externa em docs/DEPLOYMENT.md. Confirme usuários, administradores, nome comercial e eventual logomarca antes da publicação. O primeiro lote foi enviado à main. Deploy e homologação permanecem pendentes.
+
+
+## Revisão Girassol
+
+Desktop a partir de 900 px, login por e-mail e senha, novo cabeçalho SVG, carregamento animado e autoria nas vendas. Nome de projeto opcional no banco e removido da interface. O link remoto da CLI aguarda autorização do Supabase. Para retomar, confira [o guia do banco](../supabase/README.md), valide o perfil, o login real e o painel zerado antes de usar a aplicação. Não insira fixtures no banco da empresa.

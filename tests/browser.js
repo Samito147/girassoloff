@@ -3,6 +3,8 @@ import { createServer } from "vite";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
+import { database, fixtures, rpc, uid } from "./db.js";
+const db = await database();
 const dir = "docs/evidencias/";
 mkdirSync(dir, { recursive: true });
 const browser = await chromium.launch({
@@ -59,7 +61,8 @@ try {
   await size(390);
   await capture("login-mobile");
   // Exercita o SDK real com transporte fictício, sem contas nem destinos externos.
-  const id = crypto.randomUUID();
+  const id = uid;
+  let failures = 0;
   let accepted = false;
   await page.route("https://com.invalid/**", async (route) => {
     const url = new URL(route.request().url());
@@ -83,9 +86,15 @@ try {
       });
     }
     if (url.pathname.endsWith("/profiles"))
-      return reply({ id, name: "Teste Local", admin: false });
-    if (url.pathname.endsWith("/snapshot"))
-      return reply({ rows: [], today: "2026-01-01" });
+      return reply({ id, name: "Samuel Martins", admin: false });
+    if (url.pathname.endsWith("/snapshot")) return reply(await rpc(db));
+    if (url.pathname.endsWith("/save_sale")) {
+      if (failures > 0) {
+        failures--;
+        return reply({ message: "Offline" }, 400);
+      }
+      return reply(await rpc(db, route.request().postDataJSON()));
+    }
     if (url.pathname.endsWith("/logout")) return reply({});
     return reply({}, 404);
   });
@@ -96,6 +105,10 @@ try {
   accepted = true;
   await click("#login button");
   await page.waitForSelector("#period");
+  await page.getByText("Nenhuma venda neste período.").waitFor();
+  await size(1440);
+  await page.waitForSelector("output:empty", { state: "attached" });
+  await capture("painel-zerado");
   await click("#avatar");
   await click("dialog .primary");
   await page.getByText(/Sessão encerrada/).waitFor();
@@ -114,14 +127,34 @@ try {
   await page.reload();
   await page.waitForSelector("#login");
   assert.equal(await page.locator("#period").count(), 0);
-  await open("demo");
+  await fixtures(db);
+  accepted = true;
+  await page.fill("input[type=email]", "teste@example.invalid");
+  await page.fill("input[type=password]", crypto.randomUUID());
   await click("#login button");
   await page.waitForSelector(".record");
   assert.equal(await page.locator(".record").count(), 32);
-  for (const width of [360, 390, 768, 1024, 1440]) {
+  await page.waitForSelector("output:empty", { state: "attached" });
+  assert.match(
+    await page.locator(".author").first().innerText(),
+    /Samuel Martins/,
+  );
+  for (const width of [360, 390, 768, 1024, 1440, 1920]) {
     await size(width);
     await capture("dashboard-" + width);
     await click("[data-tab]:last-child");
+    await page.waitForSelector(".loading .petals");
+    if (width === 1440) {
+      const animations = await page
+        .locator(".loading")
+        .evaluate((el) =>
+          el.getAnimations({ subtree: true }).map((a) => a.animationName),
+        );
+      assert(animations.includes("orbit") && animations.includes("breathe"));
+      await capture("loading");
+    }
+    await page.waitForSelector("#sale");
+    assert.equal(await page.locator("[name=project]").count(), 0);
     await capture("projeto-" + width);
     await click("[data-tab]");
     await page.waitForSelector(".record");
@@ -180,7 +213,7 @@ try {
   );
   const fill = (s, v) => page.locator(s).first().fill(v);
   await fill("[name=client]", "João Almeida");
-  await fill("[name=project]", "Instalação residencial");
+
   for (const [j, v] of [
     "Inversor 6 kW",
     "1",
@@ -205,12 +238,13 @@ try {
     await capture(name);
   }
   await fill("[name=client]", "<img src=x onerror=alert(1)>");
-  await page.route("**/__demo", (r) => r.abort(), { times: 2 });
+  failures = 2;
   await click("#sale .primary");
   await page.getByText(/Gravação não confirmada/).waitFor();
+  await page.waitForSelector("output[data-kind=error]:not(:empty)");
   assert.equal(
-    await page.inputValue("[name=project]"),
-    "Instalação residencial",
+    await page.inputValue("[name=client]"),
+    "<img src=x onerror=alert(1)>",
   );
   await page.locator("#sale").evaluate((f) => {
     f.requestSubmit();
@@ -218,10 +252,11 @@ try {
   });
   await page.waitForSelector(".record");
   assert.equal(await page.locator(".record").count(), 33);
+  await page.waitForSelector("output[data-kind=success]:not(:empty)");
   await click(".record");
   assert.equal(await page.locator("dialog img").count(), 0);
   await click("#edit");
-  await fill("[name=project]", "Correção");
+  await fill("[name=client]", "Correção");
   await click("#sale .primary");
   await page.locator(".record").first().waitFor();
   assert.match(await page.locator(".record").first().innerText(), /Correção/);
@@ -231,6 +266,7 @@ try {
   assert.deepEqual(errors, []);
   console.log("Navegação, vendas, correção, larguras e PDFs OK");
 } finally {
+  await db.close();
   await browser.close();
   await server?.close();
 }

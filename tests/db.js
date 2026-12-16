@@ -12,6 +12,12 @@ export async function database(db = new PGlite()) {
   await db.exec(
     await readFile("supabase/migrations/20260601000000_com.sql", "utf8"),
   );
+  await db.exec(
+    await readFile(
+      "supabase/migrations/20260602000000_optional_project.sql",
+      "utf8",
+    ),
+  );
   await db.exec(`insert into profiles(id,name,active) values('${uid}','Samuel Martins',true),('${other}','Ana',true),('${blocked}','Inativo',false);
  set role authenticated;set app.actor='${uid}'`);
   return db;
@@ -40,7 +46,7 @@ export const service = (c, p) => ({
 export const project = {
   client: "João Almeida",
   category: "Projeto",
-  project: "Instalação residencial",
+
   items: [product("Inversor 6 kW", 2300, 3200), service(600, 1200)],
 };
 export async function fixtures(db) {
@@ -58,8 +64,6 @@ export async function fixtures(db) {
       category: i === 31 ? "Produto" : i === 30 ? "Mão de obra" : "Projeto",
       items,
     };
-    if (data.category === "Projeto")
-      data.project = i === 32 ? "Projeto residencial" : "Projeto " + i;
     await rpc(db, { token_id: crypto.randomUUID(), data });
   }
   await db.exec(

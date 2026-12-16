@@ -4,25 +4,30 @@ import * as api from "./api";
 import { brand, periods } from "./finance";
 import { dashboard } from "./dashboard";
 import { form, details } from "./sales";
-import { $, icon, icons, esc, modal } from "./ui";
-const main = $("main"),
-  logo = `<div class="logo"><span class="badge">${icon("chart-no-axes-combined")}</span><div>${brand}.<small>GESTÃO DE RESULTADOS</small></div></div>`;
+import { $, icon, icons, esc, modal, toast } from "./ui";
+import { logo, loading } from "./brand";
+const main = $("main");
+const transition = () => new Promise((resolve) => setTimeout(resolve, 360));
+main.innerHTML = loading;
 let user,
   period = periods[0],
   revision = 0;
 function login(message = "") {
-  main.innerHTML = `<form id="login">${logo}<label>E-mail<input type="email" autocomplete="username" required></label><label>Senha<input type="password" autocomplete="current-password" required></label><p role="alert">${message}</p><button class="primary" ${api.configured ? "" : "disabled"}>Entrar</button></form>`;
+  main.innerHTML = `<form id="login">${logo}<h1>Área comercial</h1><p>Acesse sua conta para continuar.</p><label>E-mail<input type="email" autocomplete="username" required></label><label>Senha<input type="password" autocomplete="current-password" required></label><p role="alert">${message}</p><button class="primary" ${api.configured ? "" : "disabled"}>Entrar</button></form>`;
   icons();
   $("#login").onsubmit = async (e) => {
     e.preventDefault();
     const [email, password, b] = e.target.elements;
     b.disabled = true;
+    b.textContent = "Entrando…";
     try {
       await api.login(email.value, password.value);
     } catch {
       $("[role=alert]").textContent =
         "Não foi possível entrar. Confira os dados e a conexão.";
+      toast("Falha no acesso", "error");
       b.disabled = false;
+      b.textContent = "Entrar";
     }
   };
 }
@@ -33,8 +38,12 @@ function tab(i) {
     .forEach((b, j) => b.setAttribute("aria-pressed", i === j));
   window.scrollTo(0, 0);
 }
-function sale(s) {
+async function sale(s) {
   tab(1);
+  const current = revision;
+  $("#page").innerHTML = loading;
+  await transition();
+  if (current !== revision) return;
   form(
     user,
     () => {
@@ -47,9 +56,9 @@ function sale(s) {
 async function home() {
   tab(0);
   const current = revision;
-  $("#page").textContent = "Carregando…";
+  $("#page").innerHTML = loading;
   try {
-    const snapshot = await api.snapshot();
+    const [snapshot] = await Promise.all([api.snapshot(), transition()]);
     if (current !== revision) return;
     function render() {
       $("#page").innerHTML = dashboard(snapshot, period);
@@ -78,9 +87,10 @@ async function home() {
     }
     render();
   } catch {
-    if (current === revision)
-      $("#page").textContent =
-        "Não foi possível atualizar. Clique em Dashboard para tentar novamente.";
+    if (current !== revision) return;
+    toast("Falha ao atualizar o painel", "error");
+    $("#page").textContent =
+      "Não foi possível atualizar. Clique em Dashboard para tentar novamente.";
   }
 }
 async function session(id) {
@@ -89,7 +99,7 @@ async function session(id) {
   user = null;
   revision++;
   $("dialog").close();
-  main.textContent = "Carregando…";
+  main.innerHTML = loading;
   if (!id)
     return login(
       !api.configured
@@ -103,8 +113,10 @@ async function session(id) {
     const profile = await api.profile(id);
     if (current !== revision) return;
     user = profile;
+    toast("Acesso confirmado");
   } catch {
     if (current !== revision) return;
+    toast("Não foi possível carregar seu perfil", "error");
     login("Perfil indisponível. Verifique sua conexão e autorização.");
     main.insertAdjacentHTML("beforeend", '<button id="exit">Sair</button>');
     $("#exit").onclick = () => api.logout();
@@ -135,18 +147,4 @@ async function session(id) {
   icons();
   home();
 }
-if (api.demo) {
-  document.body.insertAdjacentHTML(
-    "afterbegin",
-    "<aside>Demonstração local · Dados fictícios e temporários</aside>",
-  );
-  main.innerHTML =
-    '<form id="login">' +
-    logo +
-    '<button class="primary">Abrir demonstração</button></form>';
-  icons();
-  $("#login").onsubmit = (e) => {
-    e.preventDefault();
-    session("demo");
-  };
-} else api.watch(session);
+api.watch(session);

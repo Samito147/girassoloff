@@ -70,3 +70,24 @@ test("Referência Titanium", async () => {
   );
   await db.close();
 });
+import { PGlite } from "@electric-sql/pglite";
+import { readFile } from "node:fs/promises";
+test("Instalação limpa preserva o único usuário e começa sem vendas", async () => {
+  const db = new PGlite();
+  await db.exec(`create role anon;create role authenticated;create schema auth;
+ create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb);
+ insert into auth.users values ('${uid}','ana.silva@example.invalid','{}');
+ create function auth.uid() returns uuid language sql as $$select '${uid}'::uuid$$;`);
+  await db.exec(await readFile("supabase/INSTALAR.sql", "utf8"));
+  await db.exec("set role authenticated");
+  assert.deepEqual(
+    (await db.query("select name,admin,active from profiles")).rows,
+    [{ name: "Ana Silva", admin: false, active: true }],
+  );
+  assert.equal((await rpc(db)).rows.length, 0);
+  const sale = await rpc(db, { token_id: crypto.randomUUID(), data: project });
+  assert.equal(sale.project, null);
+  assert.equal(sale.responsible, "Ana Silva");
+  assert.equal(sale.code, 1);
+  await db.close();
+});

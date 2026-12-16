@@ -1,3 +1,12 @@
+# Revisão Girassol
+
+15 testes Node aprovados, incluindo provisionamento local de um único perfil a partir da conta Auth, zero vendas iniciais, código 1 na primeira venda e projeto sem título. Banco de teste descartável. A autenticação real e o conteúdo do projeto remoto ainda não foram verificados. A CLI foi inicializada e o vínculo exige token de acesso.
+Playwright passou em 360, 390, 768, 1024, 1440 e 1920 px, incluindo as animações, o autor, o envio sem título, os toasts e os PDFs. Build e formatação aprovados. Os erros 400 do teste de navegador foram simulados.
+
+[Login](evidencias/login-desktop.png) · [Painel vazio](evidencias/painel-zerado.png) · [Dashboard desktop](evidencias/dashboard-1920.png) · [Vendas](evidencias/projeto-1440.png) · [Mobile](evidencias/dashboard-390.png) · [Carregamento](evidencias/loading.png)
+
+As capturas são de testes isolados. O modo de demonstração foi removido. Os gráficos e os PDFs de exemplo usam apenas as fixtures dos testes. A marca é uma adaptação vetorial da referência enviada. A composição horizontal é ativada a partir de 900 px e o conteúdo chega a 1480 px. As capturas abaixo foram atualizadas e o histórico técnico da primeira versão permanece para referência.
+
 # Relatório técnico · COM-00.01
 
 Ambiente Debian 13, Node 24.22.3, npm 11.19.1, Chromium e Poppler. Raiz /workspace/girassoloff, origin Samito147/girassoloff, branch work inicialmente sem commits nem arquivos. Girassol Dev Center e vínculos Supabase ausentes. Desenvolvimento local com ferramentas nativas. Nenhum arquivo preexistente modificado.
