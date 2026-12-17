@@ -81,5 +81,8 @@ async function upgrade(db) {
       "utf8",
     ),
   );
+  await db.exec(
+    await readFile("supabase/migrations/20260605000000_sale_date.sql", "utf8"),
+  );
   await db.exec("set role authenticated");
 }

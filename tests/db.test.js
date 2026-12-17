@@ -168,3 +168,34 @@ test("Despesas exclusivas de projetos e paridade financeira", async () => {
   );
   await db.close();
 });
+
+test("Data comercial independente do cadastro, validada e corrigível", async () => {
+  const db = await database();
+  const save = (patch) =>
+    rpc(db, { token_id: crypto.randomUUID(), data: { ...project, ...patch } });
+  for (const day of [
+    "2023-02-29",
+    "2999-01-01",
+    "",
+    null,
+    "2024-01-02T00:00:00Z",
+  ])
+    await assert.rejects(save({ day }));
+  const first = await save({ day: "2024-02-29" });
+  const next = await save({
+    id: first.id,
+    version: first.version,
+    day: "2023-12-31",
+  });
+  assert.equal(first.created_at, next.created_at);
+  assert.equal(next.day, "2023-12-31");
+  await save({ id: next.id, version: next.version });
+  const current = await save({});
+  const { rows, today } = await rpc(db);
+  assert.equal(current.day, today);
+  assert.deepEqual(
+    rows.map((r) => r.day),
+    [today, "2023-12-31"],
+  );
+  await db.close();
+});

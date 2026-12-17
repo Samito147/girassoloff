@@ -1,3 +1,7 @@
+# Data da venda
+
+20 testes Node aprovados. O Chromium confirmou que a correção para 29/02/2020 transfere a venda para fevereiro de 2020 no painel e no PDF analítico. O PostgreSQL em memória preservou o instante de cadastro e rejeitou datas futuras e inválidas. Testes de sessão, HTTPS, formatação e compilação aprovados.
+
 # Outros custos
 
 19 testes Node aprovados. O Chromium validou o cadastro e a correção de duas despesas no mesmo projeto, a troca de categoria e a leitura dos valores no painel e no PDF analítico. O teste HTTPS, a formatação e a compilação passaram. A migração foi testada em ambiente isolado.

@@ -1,7 +1,14 @@
-import { sum, money, percent, periods, code } from "./finance.js";
+import { sum, money, percent, periods, code, saleDate } from "./finance.js";
 import { icon, esc, categoryIcon, options } from "./ui.js";
 // Datas civis já convertidas pelo banco. UTC serve apenas para a aritmética de calendário.
 export function interval(today, period) {
+  if (/^\d{2}\/\d{4}$/.test(period)) {
+    const [month, year] = period.split("/");
+    const start = year + "-" + month + "-01";
+    const end = new Date(start);
+    end.setUTCMonth(end.getUTCMonth() + 1);
+    return [start, end.toISOString().slice(0, 10)];
+  }
   const [y, m] = today.split("-").map(Number);
   const iso = (d) => d.toISOString().slice(0, 10);
   const dt = new Date(today);
@@ -12,6 +19,16 @@ export function interval(today, period) {
     : period === periods[1]
       ? [month(-1), month(0)]
       : [month(0), month(1)];
+}
+export function periodFor(today, day) {
+  if (day >= today.slice(0, 7) + "-01") return periods[0];
+  if (day >= interval(today, periods[1])[0]) return periods[1];
+  return day.slice(5, 7) + "/" + day.slice(0, 4);
+}
+export function availablePeriods({ today, rows }) {
+  return [
+    ...new Set([...periods, ...rows.map((r) => periodFor(today, r.day))]),
+  ];
 }
 export function selected({ rows, today }, period) {
   const [a, b] = interval(today, period);
@@ -74,7 +91,7 @@ export function dashboard(snapshot, period) {
   ];
   const label = percent(t.margin, 0);
   return `<h1>Visão geral</h1><p>Acompanhe seus resultados comerciais.</p>
- <div class="row tools"><select aria-label="Período" id="period">${options(periods, period)}</select><button id="report">${icon("file-down")}Relatório PDF</button></div>
+ <div class="row tools"><select aria-label="Período" id="period">${options(availablePeriods(snapshot), period)}</select><button id="report">${icon("file-down")}Relatório PDF</button></div>
  <div class="grid">${stats.map(([title, image, value, hint], i) => `<article class="${i === stats.length - 1 ? "profit" : ""}"><div class="row">${title}<span class="badge">${icon(image)}</span></div><h2 class="${i === stats.length - 1 ? loss : ""}">${money(value)}</h2><small>${hint}</small></article>`).join("")}</div>
  <div class="charts"><article><div class="row"><div><h3>Resultado comercial</h3><p>Composição da receita</p></div>${icon("chart-pie")}</div>
  <div class="composition"><svg viewBox="0 0 110 110" role="img" aria-label="Margem ${label}">
@@ -85,5 +102,5 @@ export function dashboard(snapshot, period) {
  <div>${["Receita", "Custos diretos", "Lucro bruto"].map((l, i) => `<div class="metric"><p>${l}</p><b class="${i === 2 ? loss : ""}">${money([t.revenue, t.cost, t.profit][i])}</b></div>`).join("")}</div></div></article>
  <article><div class="row"><h3>Evolução das vendas</h3>${icon("chart-column-increasing")}</div>${chart(rows, snapshot.today, period)}</article></div>
  <article><div class="row"><h3>Registros recentes</h3><button class="link" id="new">Nova venda +</button></div>
- ${rows.map((s) => `<button class="record" data-id="${s.id}"><span class="badge">${categoryIcon(s.category)}</span><span>${esc(s.category === "Produto" ? s.items[0].name : s.client)}<small>${code(s)} · ${s.category}</small><small class="author">Registrada por ${esc(s.responsible)}</small></span><span>${money(s.revenue)}<small class="${s.profit < 0 ? "loss" : ""}">${percent(s.margin, 1)}</small></span></button>`).join("") || "<p>Nenhuma venda neste período.</p>"}</article>`;
+ ${rows.map((s) => `<button class="record" data-id="${s.id}"><span class="badge">${categoryIcon(s.category)}</span><span>${esc(s.category === "Produto" ? s.items[0].name : s.client)}<small>${code(s)} · ${s.category} · ${saleDate(s.day)}</small><small class="author">Registrada por ${esc(s.responsible)}</small></span><span>${money(s.revenue)}<small class="${s.profit < 0 ? "loss" : ""}">${percent(s.margin, 1)}</small></span></button>`).join("") || "<p>Nenhuma venda neste período.</p>"}</article>`;
 }

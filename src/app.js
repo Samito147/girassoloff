@@ -3,7 +3,7 @@ import "@fontsource-variable/inter/index.css";
 import "./style.css";
 import * as api from "./api";
 import { brand, periods } from "./finance";
-import { dashboard } from "./dashboard";
+import { dashboard, periodFor, availablePeriods } from "./dashboard";
 import { form, details } from "./sales";
 import { $, icon, icons, esc, modal, toast } from "./ui";
 import { logo, loading } from "./brand";
@@ -36,22 +36,17 @@ async function sale(s) {
   $("#page").innerHTML = loading;
   await transition();
   if (current !== revision) return;
-  form(
-    user,
-    () => {
-      if (!s) period = periods[0];
-      home();
-    },
-    s,
-  );
+  form(user, (day) => home(day), s);
 }
-async function home() {
+async function home(soldOn) {
   tab(0);
   const current = revision;
   $("#page").innerHTML = loading;
   try {
     const [snapshot] = await Promise.all([api.snapshot(), transition()]);
     if (current !== revision) return;
+    if (typeof soldOn === "string") period = periodFor(snapshot.today, soldOn);
+    if (!availablePeriods(snapshot).includes(period)) period = periods[0];
     function render() {
       $("#page").innerHTML = dashboard(snapshot, period);
       icons();

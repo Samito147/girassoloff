@@ -2,7 +2,7 @@ import { jsPDF } from "jspdf";
 import { autoTable } from "jspdf-autotable";
 import {
   categories,
-  periods,
+  saleDate,
   brand,
   sum,
   code,
@@ -12,7 +12,7 @@ import {
   parse,
   line,
 } from "./finance";
-import { selected, interval } from "./dashboard";
+import { selected, interval, availablePeriods } from "./dashboard";
 import { $, options, modal, toast } from "./ui";
 export function pdf(rows, type, filters, issuer) {
   const doc = new jsPDF({ format: "a4" }),
@@ -92,7 +92,7 @@ export function pdf(rows, type, filters, issuer) {
         {
           content: [
             code(r),
-            date(r.created_at),
+            "Venda · " + saleDate(r.day),
             r.category,
             "Cliente · " + r.client,
 
@@ -178,7 +178,7 @@ export function pdf(rows, type, filters, issuer) {
 export function report(snapshot, period, user) {
   const people = new Map(snapshot.rows.map((r) => [r.author, r.responsible]));
   modal(
-    `<h2>Relatório PDF</h2><label>Tipo de relatório<select id="type">${options(["Executivo", "Analítico"])}</select></label><label>Período<select id="range">${options(periods, period)}</select></label><label>Categoria<select id="category">${options(["Todas", ...categories])}</select></label><label>Usuário responsável<select id="person">${options(["Todos", ...people.values()])}</select></label><p role="alert"></p><button class="primary">Gerar PDF</button>`,
+    `<h2>Relatório PDF</h2><label>Tipo de relatório<select id="type">${options(["Executivo", "Analítico"])}</select></label><label>Período<select id="range">${options(availablePeriods(snapshot), period)}</select></label><label>Categoria<select id="category">${options(["Todas", ...categories])}</select></label><label>Usuário responsável<select id="person">${options(["Todos", ...people.values()])}</select></label><p role="alert"></p><button class="primary">Gerar PDF</button>`,
   );
   $("dialog .primary").onclick = async (e) => {
     const b = e.target;

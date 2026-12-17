@@ -262,6 +262,7 @@ try {
     false,
   );
   const fill = (s, v) => page.locator(s).first().fill(v);
+  assert.equal(await page.inputValue("[name=day]"), (await rpc(db)).today);
   await fill("[name=client]", "João Almeida");
 
   for (const [j, v] of [
@@ -347,6 +348,30 @@ try {
   ]).toString();
   for (const word of ["Gasolina", "Hospedagem", "Outros custos", "29,55%"])
     assert(pdfText.includes(word), word);
+  await click(".record");
+  await click("#edit");
+  await fill("[name=day]", "2020-02-29");
+  await click("#sale .primary");
+  await page.waitForSelector(".record");
+  assert.equal(await page.inputValue("#period"), "02/2020");
+  assert.equal(await page.locator(".record").count(), 1);
+  assert.match(await page.locator(".record").innerText(), /29\/02\/2020/);
+  await click("#report");
+  assert.equal(await page.inputValue("#range"), "02/2020");
+  await page.selectOption("#type", "Analítico");
+  const retro = page.waitForEvent("download");
+  await click("dialog .primary");
+  const report = execFileSync("pdftotext", [
+    await (await retro).path(),
+    "-",
+  ]).toString();
+  assert(
+    report.includes("29/02/2020") &&
+      report.includes("4.400,00") &&
+      !report.includes("#0032"),
+  );
+  await page.selectOption("#period", "Este mês");
+  assert.equal(await page.locator(".record").count(), 32);
   await click("#avatar");
   await click("dialog .primary");
   await page.waitForSelector("#login");

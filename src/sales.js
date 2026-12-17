@@ -1,8 +1,17 @@
-import { categories, parse, calculate, money, code, date } from "./finance";
+import {
+  categories,
+  parse,
+  calculate,
+  money,
+  code,
+  date,
+  saleDate,
+  todayInBahia,
+} from "./finance";
 import { icon, categoryIcon, summary, esc, icons, $, modal, toast } from "./ui";
 import { save } from "./api";
 export function details(s, user, edit) {
-  modal(`<h2>${code(s)} · ${s.category}</h2><p>${date(s.created_at)} · ${esc(s.responsible)}</p>
+  modal(`<h2>${code(s)} · ${s.category}</h2><p>Data da venda · ${saleDate(s.day)}</p><p>Registrada em ${date(s.created_at)} · ${esc(s.responsible)}</p>
  <h3>Cliente</h3>${esc(s.client)}
  ${s.items
    .map((i) =>
@@ -32,7 +41,8 @@ function expense(i = {}) {
   return `<section data-kind="E"><button type="button" class="remove" aria-label="Remover custo">${icon("x")}</button><div class="row">${field("Tipo de custo", "name", i.name)}${field("Valor do custo", "cost", i.cost, 2)}</div></section>`;
 }
 export function form(user, done, s) {
-  const cat = s?.category || categories[0],
+  const today = todayInBahia(),
+    cat = s?.category || categories[0],
     available = cat === "Mão de obra" ? [cat] : categories.slice(0, 2),
     ps = s?.items.filter((i) => i.kind === "P"),
     service = s?.items.find((i) => i.kind === "S");
@@ -48,7 +58,7 @@ export function form(user, done, s) {
      .map(expense)
      .join("") ?? ""
  }</div><button type="button" id="add-cost">${icon("plus")}Adicionar custo</button></fieldset>
- </div><div class="sale-totals"><div class="seller">Registrada por <b>${esc(s?.responsible || user.name)}</b></div><section class="summary" aria-live="polite"></section><p role="alert"></p>
+ </div><div class="sale-totals"><div class="seller">Registrada por <b>${esc(s?.responsible || user.name)}</b></div><section class="summary" aria-live="polite"></section><label>Data da venda<input type="date" name="day" required min="0001-01-01" max="${today}" value="${s?.day ?? today}"></label><p role="alert"></p>
  <button class="primary">${icon("check")}${s ? "Salvar correção" : "Registrar venda"}</button></div></fieldset></form>`;
   const f = $("#sale"),
     fieldset = f.firstElementChild,
@@ -93,6 +103,7 @@ export function form(user, done, s) {
       if (valid)
         return {
           category,
+          day: f.elements.day.value,
           client: f.elements.client.value.trim(),
           items,
 
@@ -156,7 +167,7 @@ export function form(user, done, s) {
       await save(user, data);
       if (!f.isConnected) return;
       toast(s ? "Correção concluída" : "Venda registrada");
-      done();
+      done(data.day);
     } catch {
       alert.textContent =
         "Gravação não confirmada. Confira a conexão e a versão da venda antes de tentar novamente.";

@@ -10,9 +10,15 @@ Dashboard e Vendas com autenticação do Supabase. Resultado bruto comercial sim
 
 [Configurar cadastro privado, nomes e sessão](docs/CADASTRO.md). Aplique as migrações pendentes na ordem do nome.
 
+### Data da venda
+
+Com a atualização de outros custos já instalada, pare o servidor e execute uma vez [20260605000000_sale_date.sql](supabase/migrations/20260605000000_sale_date.sql) no [SQL Editor](https://supabase.com/dashboard/project/ljrmaujdwgzxwmkoaeoj/sql/new). Atualize o código com `git pull --ff-only`, execute `npm run rede` e recarregue os navegadores. A migração atribui às vendas existentes o dia original do cadastro no horário da Bahia.
+
+Escolha a data da venda antes de registrar ou corrigir. O painel abre o mês da venda após salvar. Os meses anteriores com vendas ficam disponíveis também no relatório. A consulta mantém a data e hora originais do cadastro separadas.
+
 ### Outros custos de projetos
 
-Em instalações com os perfis já atualizados, interrompa o servidor e execute apenas [20260604000000_other_costs.sql](supabase/migrations/20260604000000_other_costs.sql) uma vez no [SQL Editor](https://supabase.com/dashboard/project/ljrmaujdwgzxwmkoaeoj/sql/new). Atualize o código, reinicie com `npm run rede` e recarregue os navegadores. O instalador completo é exclusivo para bancos novos.
+Se ainda faltar a atualização de outros custos, interrompa o servidor e execute primeiro [20260604000000_other_costs.sql](supabase/migrations/20260604000000_other_costs.sql) uma vez no [SQL Editor](https://supabase.com/dashboard/project/ljrmaujdwgzxwmkoaeoj/sql/new). Atualize o código, reinicie com `npm run rede` e recarregue os navegadores. O instalador completo é exclusivo para bancos novos.
 
 Em Projeto, use **Adicionar custo** para cada despesa. Os valores entram nos custos diretos junto com materiais e mão de obra, sem alterar a receita. Vendas anteriores mantêm seus totais e podem ser corrigidas. Novas vendas aceitam Projeto ou Produto.
 

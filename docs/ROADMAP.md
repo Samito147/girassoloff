@@ -27,3 +27,7 @@ Implementados servidor HTTPS em porta 5175, certificado por IP, cadastro restrit
 ## Custos de projetos
 
 Implementados os lançamentos de despesas, os cinco indicadores, os relatórios e a restrição da mão de obra a novos projetos. Implantação na empresa depende da migração 20260604000000 e da atualização do servidor.
+
+## Data da venda
+
+Campo de data, correções, histórico, períodos mensais, gráficos e PDFs implementados. A instalação na empresa requer a migração 20260605000000 antes da atualização do servidor.

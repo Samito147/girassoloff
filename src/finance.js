@@ -12,6 +12,11 @@ export const percent = (n, d = 2) =>
         minimumFractionDigits: d,
         maximumFractionDigits: d,
       }) + "%";
+export const saleDate = (day) => day.split("-").reverse().join("/");
+export const todayInBahia = () =>
+  new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Bahia" }).format(
+    new Date(),
+  );
 export const date = (t) =>
   new Date(t).toLocaleString("pt-BR", {
     timeZone: "America/Bahia",
